@@ -1,0 +1,405 @@
+.piece {
+  transition: none;
+}
+.thingForm summary {
+  cursor: pointer;
+  color: var(--gold);
+  font-size: 14px;
+}
+.thingForm details[open] {
+  padding: 12px;
+  background: #11161c;
+}
+.thingForm details label {
+  display: block;
+  margin-top: 8px;
+}
+.mini .figurine {
+  pointer-events: none;
+}
+.world .prop .nametag {
+  z-index: 4;
+}
+.toast {
+  max-width: min(440px, 90vw);
+  width: max-content;
+  overflow-wrap: anywhere;
+}
+.world .prop:not(.editingProp).light {
+  pointer-events: none;
+}
+
+.piece.mini {
+  width: calc(var(--cell) * 1.05);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  isolation: isolate;
+}
+.mini .life {
+  height: 4px;
+  bottom: 0;
+  left: 12%;
+  width: 76%;
+}
+.mini:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 96%;
+  height: 43%;
+  bottom: 6%;
+  border: 2px solid #8deed7;
+  box-shadow:
+    0 0 0 2px #1c2729,
+    0 4px 10px 2px #040910af,
+    inset 0 0 5px #132628;
+  border-radius: 50%;
+  background: radial-gradient(#152524e8, #35756c);
+}
+.mini.foe:after {
+  border-color: #ff805d;
+  background: radial-gradient(#401411, #b83d27);
+}
+.mini.selected:after,
+.mini.turn:after {
+  border-color: #ffdd83;
+  box-shadow:
+    0 0 0 2px #552913,
+    0 0 0 3px #eac06b,
+    0 0 22px 6px #ffd87b99;
+  background: #876328;
+}
+.mini.turn:before {
+  inset: auto;
+  bottom: -4%;
+  width: 143%;
+  height: 61%;
+  animation: glow 1.8s ease-in-out infinite alternate;
+}
+.mini .pointer {
+  top: -81%;
+  border-width: 10px 7px 0;
+  animation: bob 1.2s ease-in-out infinite alternate;
+}
+.mini .nametag,
+.mini.selected .nametag {
+  bottom: calc(100% + var(--cell) * 0.81);
+  font-size: 13px;
+}
+.figurine {
+  position: absolute;
+  width: 128%;
+  height: 160%;
+  bottom: 8%;
+  overflow: visible;
+  filter: drop-shadow(1px 2px 1px #000d);
+  transform: scaleX(var(--facing, 1));
+  stroke-width: 2.2;
+}
+.model4,
+.model5 {
+  --facing: -1;
+}
+.model5 {
+  width: 143%;
+}
+.breath {
+  animation: breathe 2.8s ease-in-out infinite alternate;
+  transform-origin: 40px 58px;
+}
+.model1 .breath,
+.model3 .breath {
+  animation-delay: -1.4s;
+}
+.model0 .breath,
+.model5 .breath {
+  animation-delay: -2.1s;
+}
+.tail {
+  transform-origin: 23px 50px;
+  animation: sway 0.9s ease-in-out infinite alternate;
+}
+.glint {
+  filter: drop-shadow(0 0 4px #fff2be);
+  animation: glow 1s ease-in-out infinite alternate;
+}
+.moving {
+  z-index: 3 !important;
+}
+.moving .foot1,
+.moving .foot2,
+.moving .swing,
+.moving .cloak {
+  animation: stride 0.35s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+}
+.moving .foot2,
+.moving .swing {
+  animation-delay: -0.175s;
+}
+.moving .cloak {
+  animation: cloak 0.32s ease-in-out infinite alternate;
+}
+.moving .breath {
+  animation: bob 0.18s ease-in-out infinite alternate;
+}
+.loss {
+  position: absolute;
+  bottom: 110%;
+  font: bold 22px Georgia;
+  text-shadow:
+    0 1px 4px #000,
+    1px 0 2px #000;
+  z-index: 6;
+}
+@keyframes stride {
+  0%,
+  100% {
+    transform: rotate(19deg);
+  }
+  25% {
+    transform: rotate(0) translateY(-6px);
+  }
+  50% {
+    transform: rotate(-20deg);
+  }
+  75% {
+    transform: translateY(0);
+  }
+}
+@keyframes cloak {
+  from {
+    transform: rotate(8deg);
+  }
+  to {
+    transform: rotate(24deg);
+  }
+}
+@keyframes breathe {
+  0% {
+    transform: translateY(1px) rotate(-0.8deg);
+  }
+  100% {
+    transform: translateY(-1px) rotate(0.8deg);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+@keyframes glow {
+  from {
+    opacity: 0.56;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes bob {
+  to {
+    translate: 0 -3px;
+  }
+}
+.illumination,
+.sparks,
+.veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.illumination {
+  transition: background-color 1s;
+}
+.night .illumination {
+  background: #09144182;
+  mix-blend-mode: multiply;
+}
+.rain .illumination {
+  background: #243c5680;
+  mix-blend-mode: multiply;
+}
+.night .illumination:after,
+.rain .illumination:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, #92c7ed40, #0e315320 50%, #213d625e);
+  mix-blend-mode: screen;
+}
+.rain .illumination:after {
+  background:
+    radial-gradient(ellipse at 40% 20%, #cee1eb52, transparent 52%),
+    radial-gradient(ellipse at 80% 84%, #cee1eb44, transparent 54%);
+  animation: mist 12s ease-in-out infinite alternate;
+}
+@keyframes mist {
+  to {
+    translate: -8% 6%;
+  }
+}
+.aura,
+.lamp {
+  position: absolute;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    closest-side,
+    #ffdec083,
+    #ffd48240 42%,
+    transparent
+  );
+  width: calc(var(--cell) * 5);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.aura {
+  opacity: 0.47;
+  transition:
+    top 0.56s,
+    left 0.56s;
+}
+.lamp {
+  width: calc(var(--cell) * 6);
+  background: radial-gradient(
+    closest-side,
+    #fff1be 0%,
+    #f08c38cc 9%,
+    #ff843d6b 28%,
+    #e66d1e29 63%,
+    transparent
+  );
+  animation: flicker 2.2s ease-in-out infinite;
+}
+.lamp:before {
+  content: "";
+  width: 10%;
+  height: 10%;
+  display: block;
+  border-radius: 60% 12% 60% 45%;
+  background: radial-gradient(#ffffcf, #ffbd39 40%, #d94705ac);
+  box-shadow: 0 0 12px 2px #ffa940;
+  transform: rotate(-42deg);
+}
+.lamp:nth-child(odd) {
+  animation-delay: -1s;
+}
+.day .lamp {
+  width: calc(var(--cell) * 4);
+}
+@keyframes flicker {
+  0%,
+  41%,
+  58%,
+  100% {
+    opacity: 0.96;
+  }
+  13%,
+  64% {
+    opacity: 0.73;
+  }
+  18%,
+  81% {
+    opacity: 1;
+  }
+  28%,
+  70% {
+    opacity: 0.82;
+  }
+}
+.viewInfo {
+  padding: 0 20px;
+}
+.viewInfo p {
+  font-size: 15px;
+  color: #cec7bb;
+  margin: 22px 0;
+}
+.fogSwitch svg {
+  margin-right: 3px;
+  color: var(--gold);
+}
+.fogSwitch i {
+  margin-left: auto;
+}
+.content input[type="range"] {
+  padding: 0;
+  accent-color: var(--gold);
+}
+.doneMini {
+  display: none;
+}
+.editing .zoom {
+  bottom: 24px;
+}
+@media (max-width: 1050px) {
+  .editing .zoom {
+    bottom: auto;
+  }
+  .audioOptions {
+    display: flex;
+  }
+  .sceneTools {
+    padding: 2px;
+  }
+}
+@media (max-width: 800px) {
+  .doneMini {
+    display: flex;
+  }
+  .viewInfo {
+    display: none;
+  }
+  .sceneTools button {
+    padding: 4px 7px;
+    font-size: 13px;
+  }
+  .mini .life {
+    height: 3px;
+  }
+  .audioOptions {
+    width: 30px;
+  }
+  .location {
+    max-width: 40vw;
+  }
+  .location span {
+    font-size: 15px;
+  }
+}
+@media (max-width: 520px) {
+  .headEnd .master {
+    font-size: 0;
+    gap: 0;
+  }
+  .phase {
+    left: 36%;
+    font-size: 14px;
+  }
+  .roomName {
+    max-width: 23vw;
+  }
+  .invite {
+    width: 29px;
+  }
+  .phase:before,
+  .phase:after {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world *,
+  .world *:after,
+  .world *:before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

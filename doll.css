@@ -1,0 +1,257 @@
+/* Heads use a 4 × 8 atlas, clothes a 4 × 6 atlas. The collar and feet stay anchored. */
+.doll {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  position: relative;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+  container-type: size;
+  isolation: isolate;
+}
+.doll .mannequin {
+  --coatH: 64%;
+  --coatW: 99%;
+  --head: 51%;
+  --overlap: 5%;
+  width: min(100cqw, 72cqh);
+  aspect-ratio: 0.72;
+  position: relative;
+  display: block;
+}
+.mannequin.broad {
+  --coatW: 105%;
+  --head: 54%;
+  --overlap: 6%;
+}
+.mannequin.dwarf {
+  --coatH: 50%;
+  --coatW: 103%;
+  --head: 57%;
+  --overlap: 10%;
+}
+.mannequin.small {
+  --coatH: 42%;
+  --coatW: 72%;
+  --head: 46%;
+  --overlap: 4.5%;
+}
+.doll :is(.face1, .face2) {
+  --overlap: 11%;
+}
+.doll .face25 {
+  --overlap: 7%;
+}
+.kin:not(.mannequin > .kin) {
+  transform: none !important;
+}
+.kin,
+.gear {
+  display: block;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.kin {
+  background-image: url(/art/kin.webp);
+  background-size: 400% 800%;
+  aspect-ratio: 1;
+}
+.doll .kin,
+.doll .gear {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+.doll .kin {
+  width: var(--head);
+  bottom: calc(var(--coatH) - var(--overlap));
+  filter: drop-shadow(0 1px 1px #1b101667);
+}
+.doll .gear {
+  width: var(--coatW);
+  height: var(--coatH);
+  bottom: 0;
+  background-image: url(/art/gear.webp);
+  background-size: 400% 600%;
+}
+/* Match exposed forearms to the face while preserving the textile colours. */
+.mannequin:is(.face5, .face21) {
+  --skin: hue-rotate(235deg) saturate(0.62) brightness(0.64);
+}
+.mannequin:is(.face12, .face28) {
+  --skin: hue-rotate(43deg) saturate(0.8) brightness(0.75);
+}
+.mannequin:is(.face13, .face29, .face8) {
+  --skin: hue-rotate(-22deg) saturate(2.1) brightness(0.79);
+}
+.mannequin.face24 {
+  --skin: hue-rotate(209deg) saturate(2.2) brightness(0.67);
+}
+.mannequin:is(.face14, .face16, .face18, .face23) {
+  --skin: brightness(0.8) saturate(1.35);
+}
+.mannequin.face30 {
+  --skin: brightness(0.53) saturate(1.55);
+}
+.gear:is(.gear4, .gear6, .gear7, .gear12, .gear16)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  filter: var(--skin, none);
+  clip-path: var(--arms);
+}
+.gear4 {
+  --arms: polygon(
+    32% 27%,
+    33% 20%,
+    40% 16%,
+    38% 29%,
+    32% 27%,
+    61% 27%,
+    60% 16%,
+    66% 20%,
+    67% 27%,
+    61% 28%,
+    61% 27%
+  );
+}
+.gear6 {
+  --arms: polygon(
+    32% 30%,
+    35% 24%,
+    41% 20%,
+    38% 33%,
+    32% 30%,
+    62% 30%,
+    59% 20%,
+    65% 24%,
+    67% 30%,
+    62% 33%,
+    62% 30%
+  );
+}
+.gear7 {
+  --arms: polygon(
+    30% 29%,
+    36% 7%,
+    42% 7%,
+    41% 18%,
+    37% 31%,
+    30% 29%,
+    64% 29%,
+    61% 25%,
+    66% 23%,
+    70% 30%,
+    65% 32%,
+    64% 29%
+  );
+}
+.gear12,
+.gear16 {
+  --arms: polygon(
+    28% 37%,
+    30% 30%,
+    36% 32%,
+    32% 39%,
+    28% 37%,
+    65% 37%,
+    63% 32%,
+    69% 30%,
+    72% 37%,
+    67% 39%,
+    65% 37%
+  );
+}
+.kinSample,
+.face.kinPortrait,
+.faceSelect button {
+  background-color: #26252a;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #bb904c78,
+    inset 0 1px 12px #141218;
+}
+.kinSample {
+  width: 39px;
+}
+.face.kinPortrait {
+  background-image: radial-gradient(#9e7048, #322831);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.face.kinPortrait .kin {
+  width: 100%;
+}
+.figureStage > .doll {
+  position: absolute;
+  bottom: 3%;
+  height: 96%;
+  filter: drop-shadow(1px 5px 4px #08060999);
+}
+.faceSelect {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 4px 2px 10px;
+}
+.faceSelect button {
+  padding: 1px;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border: 2px solid transparent;
+}
+.faceSelect .kin {
+  width: 100%;
+  flex: none;
+}
+.faceSelect button:is(:hover, [aria-pressed="true"]) {
+  border-color: #f0c87f;
+  background-color: #715032;
+  box-shadow: 0 0 10px #dfae5145;
+}
+.fitting.heroFitting .doll {
+  height: clamp(145px, 30vh, 265px);
+  filter: drop-shadow(0 6px 4px #06081090);
+}
+.professions button {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  grid-template-rows: 1fr 1fr;
+  gap: 0;
+  padding: 4px;
+  min-height: 79px;
+}
+.professions button > .doll {
+  grid-area: 1/1/3/2;
+  align-self: stretch;
+}
+.professions button > b {
+  align-self: end;
+}
+.professions button > small {
+  align-self: start;
+}
+.professions button[aria-pressed="true"] .doll {
+  filter: drop-shadow(0 0 5px #ffc67d5e);
+}
+@media (max-width: 650px) {
+  .professions button {
+    display: flex;
+    flex-direction: column;
+    min-height: 88px;
+  }
+  .professions button > .doll {
+    height: 54px;
+  }
+  .faceSelect {
+    gap: 7px;
+  }
+  .faceSelect button {
+    width: 41px;
+    height: 41px;
+  }
+}

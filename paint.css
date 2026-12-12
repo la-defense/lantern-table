@@ -1,0 +1,321 @@
+.piece.mini.stacked .painted {
+  margin-left: -66%;
+}
+.piece.mini.stacked:after {
+  margin-left: -48%;
+}
+.piece.mini.stacked .life {
+  left: -11%;
+}
+.piece.mini.stacked .pointer {
+  margin-left: -63%;
+}
+.dust {
+  pointer-events: none;
+  position: absolute;
+  bottom: 13%;
+  height: 120%;
+  width: 114%;
+  --tint: #ffd277;
+}
+.dust i {
+  opacity: 0;
+  position: absolute;
+  left: 8%;
+  bottom: 12%;
+  width: clamp(1.5px, calc(var(--cell) * 0.052), 5px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tint);
+  box-shadow: 0 0 5px 1px var(--tint);
+}
+.dust.hero1 {
+  --tint: #d1acff;
+}
+.dust.outfit1 {
+  --tint: #b0e9ff;
+}
+.dust.outfit2 {
+  --tint: #ffdb68;
+}
+.dust i:nth-child(2) {
+  left: 91%;
+  bottom: 22%;
+}
+.dust i:nth-child(3) {
+  left: 18%;
+  bottom: 36%;
+}
+.dust:is(.outfit1, .outfit2, .hero1, .hero3) i {
+  animation: driftUp 3.7s infinite;
+}
+.moving .dust i {
+  animation: dustTrail 0.56s infinite;
+  bottom: 4%;
+}
+.dust.dust i:nth-child(2) {
+  animation-delay: -1.24s;
+}
+.dust.dust i:nth-child(3) {
+  animation-delay: -2.53s;
+}
+@keyframes driftUp {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    translate: calc(var(--cell) * 0.12) calc(var(--cell) * -0.87);
+  }
+}
+@keyframes dustTrail {
+  40% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 calc(var(--cell) * -0.31);
+  }
+}
+.purr {
+  position: absolute;
+  color: #ffb494;
+  font-size: calc(var(--cell) * 0.27);
+  top: -13%;
+  right: -4%;
+  animation: bob 1.6s ease-in-out infinite alternate;
+  text-shadow: 1px 1px 3px #210f07;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dust,
+  .purr {
+    display: none;
+  }
+}
+.scenery,
+.artLabel {
+  position: absolute;
+  pointer-events: none;
+  width: var(--cell);
+  height: var(--cell);
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+.scenery:before {
+  content: "";
+  width: calc(var(--cell) * var(--extent) * 0.96);
+  height: 44%;
+  background: radial-gradient(closest-side, #110c0bf5, transparent);
+  position: absolute;
+  bottom: -4%;
+}
+.scenery img {
+  position: absolute;
+  width: calc(var(--cell) * var(--extent));
+  height: calc(var(--cell) * var(--extent));
+  object-fit: contain;
+  object-position: bottom;
+  bottom: 4%;
+  max-width: none;
+  filter: drop-shadow(1px 3px 2px #0d0a0bcc);
+  transition: filter 0.2s;
+}
+.scenery i {
+  position: absolute;
+  width: 32%;
+  height: 16%;
+  border-radius: 100%;
+  background: #ffe4a1aa;
+  border: 1px solid #603803;
+}
+.night .scenery:not(.fire, .fireplace, .brazier) {
+  filter: brightness(0.84) saturate(0.83);
+}
+.world .scenery.glinting img,
+.world .scenery.hot img {
+  filter: drop-shadow(0 0 1px #fff9dc) drop-shadow(0 0 3px #ffcf60)
+    drop-shadow(0 0 6px #e99630);
+}
+.world .scenery.hot img {
+  filter: brightness(1.14) drop-shadow(0 0 2px #fff)
+    drop-shadow(0 0 6px #f4c87a);
+}
+.artLabel {
+  z-index: 3;
+}
+.artLabel .nametag {
+  bottom: calc(100% + var(--cell) * 0.95);
+  white-space: nowrap;
+  font-size: 13px;
+}
+.lamp:before {
+  display: none;
+}
+.world .lamp.bright {
+  width: calc(var(--cell) * 9);
+}
+.scenery:is(.brazier, .fireplace, .fire):after {
+  content: "";
+  position: absolute;
+  width: 108%;
+  height: 120%;
+  bottom: 6%;
+  background: radial-gradient(closest-side, #fff69c77, #ff8e3055, transparent);
+  mix-blend-mode: screen;
+  animation: liveFire 1.06s ease-in-out alternate infinite;
+}
+.scenery.stoked:after {
+  width: 191%;
+  height: 183%;
+}
+@keyframes liveFire {
+  0%,
+  60% {
+    opacity: 0.4;
+  }
+  35%,
+  100% {
+    opacity: 0.97;
+  }
+}
+.piece .painted {
+  position: absolute;
+  bottom: 13%;
+  height: 169%;
+  width: 150%;
+  max-width: none;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 1px 1px #151110) drop-shadow(1px 2px 2px #0d090cbb);
+  transform: scaleX(var(--facing, 1));
+}
+.piece.real .painted {
+  height: 186%;
+}
+.piece .painted.type4 {
+  height: 141%;
+}
+.piece .painted.type5 {
+  height: 130%;
+  width: 160%;
+  transform: scaleX(calc(-1 * var(--facing, -1)));
+}
+.piece.real .pointer {
+  top: -115%;
+}
+.piece.anime .pointer {
+  top: -96%;
+}
+.piece.mini:not(.classic) .nametag {
+  bottom: 219%;
+  white-space: nowrap;
+}
+.moving .painted {
+  animation: stepUp 0.19s alternate infinite ease-in-out;
+}
+@keyframes stepUp {
+  to {
+    translate: 0 -4%;
+  }
+}
+.artView,
+.fitting {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 60%, #77533270, transparent 69%),
+    linear-gradient(155deg, #10151b, #25272d 70%, #131419);
+  border: 1px solid #aa8d5245;
+  border-radius: 8px;
+  padding: 10px;
+}
+.artView img,
+.fitting img,
+.fitting .figurine {
+  width: 100%;
+  height: clamp(110px, 23vh, 200px);
+  object-fit: contain;
+  filter: drop-shadow(1px 5px 6px #080708ab);
+  position: static;
+}
+.fitting b {
+  font: 600 18px var(--serif);
+  color: #ffe5b6;
+  margin-top: 7px;
+}
+.artStyles,
+.suits,
+.propChoices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.propChoices {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.propChoices button,
+.suits button,
+.artStyles button {
+  position: relative;
+  flex-direction: column;
+  gap: 5px;
+  border-radius: 5px;
+  background: #09101665;
+  border: 1px solid var(--line);
+  padding: 9px 2px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.propChoices button {
+  font-size: 12px;
+}
+.propChoices img,
+.suits img {
+  width: 100%;
+  height: 48px;
+  object-fit: contain;
+}
+.suits img {
+  height: clamp(54px, 10vh, 98px);
+}
+.suits svg {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 15px;
+}
+.content button[aria-pressed="true"] {
+  color: #ffde9b;
+  background: linear-gradient(#e0ab4a23, #e6ac5320);
+  border-color: #e6bb73;
+}
+.palette.items button:first-child {
+  grid-column: span 3;
+}
+@media (max-width: 560px) {
+  .sceneTools button {
+    padding: 4px 6px;
+  }
+  .sceneTools button span {
+    display: none;
+  }
+  .propChoices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moving .painted,
+  .scenery:after {
+    animation: none;
+  }
+}

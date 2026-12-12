@@ -1,0 +1,413 @@
+.world.crypt {
+  background-image: url(/abbey.webp);
+}
+.masonry {
+  background: linear-gradient(
+    140deg,
+    #8a8175,
+    #524e4a 14%,
+    #413f41 54%,
+    #23242b 90%
+  );
+  box-shadow:
+    inset 1px 2px #d8c39977,
+    inset -2px -4px 0 #191c25,
+    0 5px 12px #000a;
+  border: 1px solid #19191c;
+}
+.masonry:before {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  background: linear-gradient(125deg, #706963, #3a3939 80%);
+  border: 1px solid #211d1e;
+  box-shadow:
+    inset 1px 2px 1px #97836a55,
+    0 1px #a7987955;
+}
+.drawRect {
+  position: absolute;
+  border: 2px solid #f6cd78;
+  background: #ebbc533d;
+  box-shadow: inset 0 0 14px #ffdb8188;
+  pointer-events: none;
+}
+.prop,
+.lamp {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.prop {
+  width: clamp(22px, calc(var(--cell) * 0.81), 62px);
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  box-shadow:
+    0 3px 6px #000a,
+    inset 0 0 0 2px #17181c,
+    0 0 0 2px #19181a;
+  background: linear-gradient(#202725, #142023);
+  color: #ffe199;
+}
+.prop svg {
+  height: 58%;
+  width: 58%;
+  stroke-width: 1.9;
+}
+.prop.chest {
+  background: linear-gradient(#6c431f, #382314);
+}
+.prop.npc {
+  color: #b0ffe8;
+  background: #14322e;
+}
+.prop.trap {
+  color: #ff9877;
+  background: #381b16;
+}
+.prop.story {
+  color: #e5cafc;
+  background: #37294a;
+}
+.prop.light {
+  color: #ffbf74;
+  background: #632d12;
+}
+.prop.story:not(.editingProp),
+.prop.trap:not(.editingProp) {
+  width: calc(var(--cell) * 0.61);
+  opacity: 0.85;
+  border-style: dashed;
+}
+.prop.used {
+  filter: grayscale(0.8);
+  opacity: 0.7;
+}
+.prop .nametag {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.tile.darkCell,
+.tile.sealed,
+.tile.dmFog,
+.tile.memoryFog {
+  width: calc(var(--cell) + 1px);
+  height: calc(var(--cell) + 1px);
+}
+.tile.sealed {
+  background: repeating-linear-gradient(
+    -45deg,
+    #2a133e88 0 5px,
+    #975eaf80 5px 6px
+  );
+  outline: 1px solid #a16ebb66;
+}
+.tile.darkCell {
+  background: #080e17;
+}
+.dmFog {
+  background: #0b102c40;
+}
+.memoryFog {
+  background: #0b1227ae;
+}
+.sceneTools,
+.editHelp {
+  position: absolute;
+  z-index: 3;
+}
+.sceneTools {
+  right: 20px;
+  top: 16px;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 6px;
+}
+.sceneTools button,
+.editHelp button {
+  padding: 5px 10px;
+  border-radius: 3px;
+  color: var(--gold);
+}
+.sceneTools button + button {
+  border-left: 1px solid var(--line);
+}
+.sceneTools svg {
+  width: 17px;
+}
+.editHelp {
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px;
+  gap: 4px;
+}
+.editHelp button + button {
+  background: #be965e27;
+}
+.editor {
+  padding: 0;
+  position: relative;
+}
+.editor h2,
+.editorFoot {
+  padding: 0 18px;
+  background: #171b20;
+  border-bottom: 1px solid var(--line);
+}
+.editorScroll {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  padding: 12px 18px 20px;
+}
+.editorScroll h3 {
+  font: 600 16px var(--serif);
+  color: var(--pale);
+  margin: 20px 0 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.editorScroll small {
+  font:
+    13px/1.65 "Microsoft Yahei",
+    sans-serif;
+}
+.editorScroll > small {
+  display: block;
+}
+.editorFoot,
+.sceneName,
+.editorScroll form,
+.portal,
+.editRow,
+.weather,
+.fogSwitch,
+.unlock,
+.inspect,
+.loot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.editorFoot {
+  border-top: 1px solid var(--line);
+  padding: 10px 12px;
+  justify-content: space-between;
+  gap: 0;
+}
+.editorFoot button {
+  padding: 9px 7px;
+  font-size: 14px;
+  border-radius: 5px;
+  gap: 4px;
+}
+.editorFoot .gold {
+  padding: 8px 14px;
+  min-height: 38px;
+}
+.editorFoot svg {
+  width: 16px;
+}
+.sceneName {
+  justify-content: space-between;
+  font: 600 19px var(--serif);
+  letter-spacing: 1px;
+}
+.sceneName button {
+  padding: 5px;
+  color: var(--gold);
+}
+.sceneName svg {
+  height: 16px;
+}
+.editorScroll input,
+.thingForm textarea {
+  width: 100%;
+  padding: 8px 10px;
+  background: #0f1419;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: #e9dabf;
+  font: inherit;
+  resize: vertical;
+}
+.portal {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 12px 11px;
+  color: #fff0d6;
+  border-radius: 6px;
+  font-weight: bold;
+  border: 1px solid #b88b526e;
+  text-shadow: 0 1px 3px black;
+  margin-top: 8px;
+  background-position: center;
+  background-size: cover;
+}
+.portal span {
+  font-size: 13px;
+  font-weight: 400;
+}
+.portal svg,
+.editRow svg:last-child {
+  margin-left: auto;
+}
+.toCrypt {
+  background-image:
+    linear-gradient(90deg, #160f1ce6, #1615205c), url(/abbey.webp);
+}
+.toForest {
+  background-image:
+    linear-gradient(90deg, #111510e6, #12131657), url(/crossing.webp);
+}
+.portal:hover {
+  filter: brightness(1.24);
+}
+.palette {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.palette.items {
+  grid-template-columns: repeat(3, 1fr);
+}
+.palette button,
+.weather button {
+  color: #e4d7be;
+  background: #ffffff05;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 10px 3px;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+.palette button:hover,
+.weather button:hover {
+  background: #c3aa8022;
+}
+.palette button svg,
+.weather button svg,
+.editRow svg {
+  color: var(--gold);
+  width: 18px;
+}
+.palette.items button {
+  flex-direction: row;
+  gap: 6px;
+}
+.weather {
+  gap: 6px;
+}
+.weather button {
+  flex: 1;
+  flex-direction: row;
+  gap: 5px;
+  padding: 9px 4px;
+}
+.fogSwitch {
+  padding: 13px 1px;
+  width: 100%;
+  justify-content: space-between;
+}
+.fogSwitch i {
+  background: #363d44;
+  border-radius: 20px;
+  width: 36px;
+  padding: 3px;
+}
+.fogSwitch i:after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: #f1eee9;
+  border-radius: 50%;
+  display: block;
+}
+.fogSwitch[aria-checked="true"] i {
+  background: #8e6e41;
+}
+.fogSwitch[aria-checked="true"] i:after {
+  margin-left: auto;
+  background: #ffda92;
+}
+.editRow {
+  width: 100%;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.editRow span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.editRow svg:last-child {
+  width: 15px;
+}
+.inspect {
+  font: 600 18px var(--serif);
+  color: var(--gold);
+}
+.inspect small {
+  margin-left: auto;
+}
+.content .note,
+.loot {
+  background: #cba97310;
+  padding: 12px;
+  border-left: 2px solid #bc98615e;
+  overflow-wrap: anywhere;
+}
+.content p {
+  overflow-wrap: anywhere;
+}
+.content .unlock input {
+  accent-color: #dfaa65;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+.thingForm .two button {
+  flex: 1;
+}
+@media (max-width: 1050px) {
+  .sceneTools {
+    top: 62px;
+    right: 12px;
+  }
+  .editing .zoom {
+    top: 12px;
+  }
+}
+@media (max-width: 800px) {
+  aside.editor {
+    position: absolute;
+  }
+  .sceneTools {
+    top: 52px;
+    right: 8px;
+  }
+  .editorScroll h3 {
+    margin-top: 14px;
+  }
+  .editHelp {
+    bottom: 15px;
+  }
+  .location span {
+    max-width: 34vw;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .editHelp button {
+    font-size: 13px;
+  }
+  .editing .zoom {
+    top: 10px;
+  }
+}
