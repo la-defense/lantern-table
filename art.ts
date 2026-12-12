@@ -2,12 +2,12 @@ import type { Item, Kind } from "./scene";
 export const styles = {
   real: "写实绘本",
   anime: "二次元",
-  classic: "经典动态",
+  classic: "简约小人",
 };
 export type Style = keyof typeof styles;
 
-export function look(k: number): Style {
-  return [1, 2, 4].includes(k) ? "anime" : "real";
+export function look(): Style {
+  return "classic";
 }
 export const picture = (key: string) => "/art/" + key + ".webp";
 export const figure = (k: number, style: Style, outfit = 0) =>

@@ -398,6 +398,7 @@ export const peoples =
     " ",
   );
 export type Build = {
+  layered?: boolean;
   natureSpell: number;
   terrain: number;
   foe: number;
@@ -593,6 +594,7 @@ export function sample(j = 0): Build {
     job: j,
     race,
     face: 0,
+    layered: false,
     bg: [0, 10, 3, 1, 9, 4, 7, 7, 8, 9, 5, 2][j],
     name: "",
     branch: 0,
@@ -730,6 +732,7 @@ export function validate(c: Build): Build {
       Object.keys(sample()).map((key) => [key, c[key as keyof Build]]),
     ),
     name: c.name.trim(),
+    layered: c.layered === true,
     face: c.face < faceIds(c.race).length ? c.face : 0,
     dice: c.method === 2 ? c.dice : [],
   } as Build;

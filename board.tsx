@@ -26,7 +26,7 @@ import {
   type Game,
 } from "./game";
 import { Face } from "./doll";
-import { faceIndex } from "./appearance";
+import { faceIndex, usesLayers } from "./appearance";
 import { Atlas, Traces } from "./atlas";
 import { W, H, where } from "./grid";
 import { hit, verb, landmark, flame } from "./landmarks";
@@ -37,10 +37,10 @@ import { brushes, symbols } from "./editor";
 import { art, artOf, picture } from "./art";
 import { Check } from "lucide-react";
 export function Portrait({ k, unit }: { k: number; unit?: Unit }) {
-  if (k < 4)
+  if (unit && usesLayers(unit))
     return (
       <span className="face kinPortrait">
-        <Face i={unit ? faceIndex(unit) : [0, 3, 4, 14][k]} />
+        <Face i={faceIndex(unit)} />
       </span>
     );
   return (

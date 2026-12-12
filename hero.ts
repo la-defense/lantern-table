@@ -102,7 +102,7 @@ export function startHero(card: Build): Unit {
     wind: false,
     level: 1,
     card: c,
-    style: "anime",
+    style: c.layered ? "anime" : "classic",
   };
   u.hp = derive(u).hp;
   restore(u);

@@ -1,3 +1,45 @@
+.figureStage > svg.figurine {
+  width: 93%;
+  height: 95%;
+  bottom: 3%;
+  filter: drop-shadow(0 5px 6px #100b0c99);
+}
+.professions .classMini {
+  display: grid;
+  place-items: center;
+  position: relative;
+  grid-area: 1/1/3/2;
+  height: 100%;
+  width: 100%;
+}
+.classMini > svg.figurine {
+  width: 100%;
+  height: 94%;
+  bottom: 3%;
+}
+.bookTabs.tokenChoice {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0;
+}
+.bookTabs.tokenChoice button {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #222830;
+  color: #c9cbd0;
+  min-height: 38px;
+  flex: 1;
+}
+.bookTabs.tokenChoice button[aria-pressed="true"] {
+  color: #f7d495;
+  background: #403626;
+  border-color: #cba865;
+}
+@media (max-width: 650px) {
+  .professions .classMini {
+    height: 54px;
+  }
+}
 /* Heads use a 4 × 8 atlas, clothes a 4 × 6 atlas. The collar and feet stay anchored. */
 .doll {
   display: grid;

@@ -15,6 +15,32 @@ import {
   travelWear,
   armorNames,
 } from "./appearance.ts";
+import { usesLayers } from "./appearance.ts";
+import { fresh, apply, recruit, profile } from "./game.ts";
+const g = fresh(true);
+assert(g.units.every((t) => !usesLayers(t)));
+const pc = recruit(g, { ...sample(1), name: "暮光" }, "p");
+const initial = profile(pc);
+assert.equal(pc.style, "classic");
+assert.equal(
+  usesLayers({
+    ...pc,
+    style: "anime",
+    card: { ...pc.card, layered: undefined },
+  }),
+  false,
+);
+const change = (style, visage = 1) =>
+  apply(g, "p", { op: "wear", id: pc.id, style, visage });
+change("anime");
+assert(usesLayers(pc));
+assert.equal(faceIndex(pc), 19);
+change("classic");
+assert(!usesLayers(pc));
+assert.equal(faceIndex(pc), 19);
+assert.deepEqual(profile(pc), initial);
+assert.throws(() => change("real"));
+assert(usesLayers(startHero({ ...sample(), name: "晨星", layered: true })));
 let count = 0;
 for (const race of races.keys())
   for (const [face, i] of faceIds(race).entries()) {

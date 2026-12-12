@@ -55,6 +55,7 @@ import {
 import { derive, loadout, spellbook, skillBonus } from "./hero";
 import { type Unit, roll } from "./game";
 
+import { Miniature, TokenChoice } from "./mini";
 import { Doll, Faces, Face } from "./doll";
 import { armorNames, gearIndex } from "./appearance";
 const steps = ["出身", "职业", "属性", "熟练", "定稿"];
@@ -235,7 +236,7 @@ export function Builder({
           PHB · 2014 <span>等级 1</span>
         </div>
         <div className="figureStage">
-          <Doll unit={u} />
+          {c.layered ? <Doll unit={u} /> : <Miniature k={j.k} />}
         </div>
         <strong>{c.name.trim() || "无名旅人"}</strong>
         <div>
@@ -330,6 +331,10 @@ export function Builder({
                 />
                 <small>{c.name.length} / 12</small>
               </label>
+              <TokenChoice
+                layered={!!c.layered}
+                onChange={(layered) => patch({ layered })}
+              />
               <h3>选择种族</h3>
               <div className="ancestries">
                 {groups.map((s) => {
@@ -416,11 +421,15 @@ export function Builder({
                   </select>
                 </label>
               )}
-              <h3>
-                容貌 <small> · {r.name}</small>
-              </h3>
-              <Faces unit={u} onPick={(face) => patch({ face })} />
-              <small>换职业会保留这张脸。服装随起始装备变化。</small>
+              {c.layered && (
+                <>
+                  <h3>
+                    容貌 <small> · {r.name}</small>
+                  </h3>
+                  <Faces unit={u} onPick={(face) => patch({ face })} />
+                  <small>换职业会保留这张脸。服装随起始装备变化。</small>
+                </>
+              )}
             </>
           )}
           {step === 1 && (
@@ -435,7 +444,13 @@ export function Builder({
                     aria-pressed={i === c.job}
                     onClick={() => selectClass(i)}
                   >
-                    <Doll unit={u} kit={i === c.job ? gearIndex(u) : i} />
+                    {c.layered ? (
+                      <Doll unit={u} kit={i === c.job ? gearIndex(u) : i} />
+                    ) : (
+                      <span className="classMini">
+                        <Miniature k={v.k} />
+                      </span>
+                    )}
                     <b>{v.name}</b>
                     <small>
                       {attrs[v.priority[0]]} · d{v.hd}
@@ -621,7 +636,8 @@ export function Builder({
                 </label>
               )}
               <small>
-                {armorNames[gearIndex(u)]} · {loadout(u)}
+                {c.layered ? armorNames[gearIndex(u)] : "起始装备"} ·{" "}
+                {loadout(u)}
                 <br />
                 常用攻击 · {info.attack}　命中 {signed(info.hit)}　伤害 1d
                 {info.die}

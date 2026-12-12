@@ -126,7 +126,12 @@ export type Pos = { x: number; y: number };
 import { faceIds } from "./phb";
 import { origin } from "./appearance";
 import { styles, type Style } from "./art";
-type Appearance = { visage?: number; style?: Style; outfit?: number };
+type Appearance = {
+  layered?: boolean;
+  visage?: number;
+  style?: Style;
+  outfit?: number;
+};
 export type Unit = Pos &
   Appearance & {
     id: string;
@@ -674,8 +679,13 @@ export function apply(g: Game, who: string, c: Cmd) {
           faceIds(origin(u))[c.visage!] !== undefined,
         "请选择该种族的容貌",
       );
+      requireThat(
+        c.style === undefined || c.style === "classic" || c.style === "anime",
+        "请选择可用的棋子风格",
+      );
       u.visage = c.visage;
-      u.style = "anime";
+      u.layered = c.style !== "classic";
+      u.style = u.layered ? "anime" : "classic";
       u.outfit = 0;
       return;
     }

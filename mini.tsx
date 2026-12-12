@@ -1,11 +1,38 @@
 "use client";
 import { useId, useRef, useLayoutEffect, type ReactNode } from "react";
 import { Doll } from "./doll";
+import { usesLayers } from "./appearance";
 import { relics } from "./hero";
 import { figure, look } from "./art";
 import { where as at } from "./grid";
 import { idx, pos } from "./scene";
 import type { Unit } from "./game";
+export function TokenChoice({
+  layered,
+  onChange,
+}: {
+  layered: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <div className="bookTabs tokenChoice" role="group" aria-label="棋子风格">
+      <button
+        type="button"
+        aria-pressed={!layered}
+        onClick={() => onChange(false)}
+      >
+        简约小人
+      </button>
+      <button
+        type="button"
+        aria-pressed={layered}
+        onClick={() => onChange(true)}
+      >
+        二次元职业装
+      </button>
+    </div>
+  );
+}
 export function Walker({
   unit: t,
   children,
@@ -25,7 +52,8 @@ export function Walker({
   choose: () => void;
   title: string;
 }) {
-  const style = t.k < 4 ? "anime" : t.style || look(t.k);
+  const style =
+    t.k < 4 ? (usesLayers(t) ? "anime" : "classic") : t.style || look();
   const ref = useRef<HTMLButtonElement>(null);
   const last = useRef({ x: t.x, y: t.y, hp: t.hp });
   const anim = useRef<Animation | null>(null);
@@ -88,10 +116,10 @@ export function Walker({
       }}
     >
       {mini &&
-        (t.k < 4 ? (
-          <Doll unit={t} cls="painted" />
-        ) : style === "classic" ? (
+        (style === "classic" ? (
           <Miniature k={t.k} />
+        ) : t.k < 4 ? (
+          <Doll unit={t} cls="painted" />
         ) : (
           <img
             draggable={false}

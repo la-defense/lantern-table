@@ -2,6 +2,9 @@ import type { Unit } from "./game";
 import { faceIds } from "./phb";
 import { role, style } from "./hero";
 
+// Earlier saves stored "anime" automatically. Only the new explicit choice opts in.
+export const usesLayers = (u: Unit) =>
+  u.k < 4 && (u.layered ?? u.card?.layered) === true;
 export const origin = (u: Unit) => u.card?.race ?? [0, 3, 4, 0][u.k];
 export const localFace = (u: Unit) => {
   const variant = u.visage ?? u.card?.face ?? (u.k === 3 ? 1 : 0);
