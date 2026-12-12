@@ -1,0 +1,1107 @@
+.battleStage {
+  display: flex;
+  flex-direction: column;
+  container: arena / inline-size;
+  --bronze: #b99156;
+  --engrave: #9b7b4d77;
+  --vellum: #f4dfb6;
+}
+.battleStage .viewport {
+  height: auto;
+  min-height: 0;
+  flex: 1;
+}
+.battleBar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr) 116px;
+  gap: 16px;
+  padding: 8px 16px 13px;
+  align-items: center;
+  flex: none;
+  z-index: 5;
+  background:
+    linear-gradient(90deg, #221e19a0, transparent 21% 78%, #32291e65),
+    radial-gradient(ellipse at center top, #272d37 0%, #12171e 66%, #0d1116);
+  border-top: 1px solid #e0bc7d;
+  box-shadow:
+    0 -2px #301d0f,
+    0 -3px #826441,
+    0 -13px 32px #06090acc,
+    inset 0 4px #0c101498,
+    inset 0 5px #ac935143;
+}
+.battleShelf,
+.emberPersona,
+.passTurn {
+  position: relative;
+  min-width: 0;
+}
+.battleShelf:before,
+.battleShelf:after {
+  content: "";
+  position: absolute;
+  top: 10%;
+  bottom: 5%;
+  left: -9px;
+  width: 1px;
+  background: linear-gradient(transparent, #b48a50, transparent);
+}
+.battleShelf:after {
+  left: auto;
+  right: -9px;
+}
+.emberPersona {
+  display: grid;
+  gap: 10px;
+  padding-top: 6px;
+}
+.heroPlate {
+  justify-content: flex-start;
+  gap: 13px;
+  text-align: left;
+  border-radius: 8px;
+}
+.avatarSeal {
+  position: relative;
+  flex: none;
+}
+.avatarSeal .face {
+  display: block;
+  width: 61px;
+  height: 61px;
+  border-radius: 50%;
+  border: 2px solid #e4bc77;
+  box-shadow:
+    0 0 0 3px #17120d,
+    0 0 0 4px #976e37,
+    0 3px 14px black;
+}
+.avatarSeal > .acGem {
+  position: absolute;
+  right: -7px;
+  bottom: -3px;
+  font: bold 14px Georgia;
+  color: #fff0c6;
+  width: 26px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.avatarSeal > .acGem svg {
+  position: absolute;
+  width: 29px;
+  height: 29px;
+  z-index: -1;
+  fill: #193447;
+  stroke: #d8b675;
+}
+.plateStats {
+  min-width: 0;
+  flex: 1;
+}
+.plateStats strong {
+  font: 700 19px var(--serif);
+  letter-spacing: 1px;
+  color: var(--vellum);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.plateStats small {
+  font-size: 12px;
+}
+.vigor {
+  position: relative;
+  isolation: isolate;
+  background: #2c1416;
+  border: 1px solid #b98e5f85;
+  text-align: center;
+  font: 600 12px/16px Georgia;
+  letter-spacing: 0.5px;
+  color: #fff4e3;
+  text-shadow: 0 1px 2px black;
+  margin-top: 4px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.vigor i {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#c35744, #8f2925 65%, #651d1d);
+  transition: width 0.3s;
+}
+.plateLinks,
+.drillNav {
+  display: flex;
+  gap: 5px;
+}
+.plateLinks button,
+.drillNav a,
+.stopEncounter {
+  color: #d7bf98;
+  border: 1px solid #91744366;
+  border-radius: 4px;
+  flex: 1;
+  font-size: 13px;
+  gap: 5px;
+  padding: 3px 6px;
+}
+.plateLinks svg,
+.drillNav svg,
+.steps svg,
+.returnTurn svg {
+  width: 15px;
+  height: 15px;
+}
+.drillNav {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  gap: 0;
+  border-radius: 6px;
+}
+.drillNav a {
+  border: none;
+}
+.drillNav a + a {
+  border-left: 1px solid var(--line);
+}
+.passTurn {
+  display: grid;
+  justify-items: stretch;
+  gap: 7px;
+  padding-top: 9px;
+}
+.endSeal {
+  height: 69px;
+  flex-direction: column;
+  gap: 3px;
+  color: #ffe6aa;
+  background:
+    radial-gradient(ellipse at 50% 20%, #81602d99, transparent 70%),
+    linear-gradient(#422e1a, #211a13);
+  font: 600 16px var(--serif);
+  letter-spacing: 2px;
+  border: 1px solid #e8bf79;
+  border-radius: 24px 5px 24px 5px;
+  box-shadow:
+    inset 0 0 0 3px #18140f,
+    inset 0 0 0 4px #bd965980,
+    0 3px 9px #0008;
+}
+.endSeal:hover {
+  background: radial-gradient(#8b6127, #352312);
+  box-shadow: 0 0 17px #e6b76e66;
+}
+.endSeal svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.45;
+  filter: drop-shadow(0 0 5px #fbba4a);
+}
+.stopEncounter {
+  border-color: transparent;
+  font-size: 12px;
+  color: #c0ad95;
+}
+.resourceLine,
+.economy,
+.steps,
+.slotMeter,
+.returnTurn {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.resourceLine {
+  height: 34px;
+  gap: clamp(9px, 1.4cqw, 22px);
+  font-size: 13px;
+  color: #ede2ca;
+  padding: 0 3px;
+  margin-bottom: 4px;
+  min-width: 0;
+}
+.resourceLine > * {
+  gap: 6px;
+}
+.resourceLine .steps {
+  color: #cfddb6;
+}
+.resourceLine .split {
+  height: 13px;
+  width: 1px;
+  background: var(--engrave);
+}
+.resourceLine .spent {
+  color: #9d9b94;
+}
+.spent i {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+.spent s {
+  font-size: 11px;
+  text-decoration: none;
+  color: #b78d7f;
+}
+[data-cost] {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  flex: none;
+  color: #62e4a3;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+  transform: rotate(45deg);
+  border: 1px solid #fffc;
+}
+[data-cost="附赠"] {
+  color: #ffb555;
+  transform: none;
+  clip-path: polygon(50% 0%, 100% 100%, 0 100%);
+  width: 12px;
+  height: 11px;
+  border: 0;
+}
+[data-cost="反应"] {
+  color: #79caff;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  width: 11px;
+  height: 11px;
+}
+[data-cost="自由"],
+[data-cost="移动"] {
+  color: #eee1bb;
+  background: transparent;
+  border-color: currentColor;
+}
+.slotMeter {
+  color: #c3deff;
+  font-size: 13px;
+}
+.slotMeter em {
+  display: flex;
+  gap: 4px;
+}
+.slotMeter i {
+  width: 10px;
+  height: 13px;
+  display: block;
+  background: #131923;
+  border: 1px solid #455877;
+  border-radius: 2px;
+}
+.slotMeter i.full {
+  background: linear-gradient(140deg, #d5fcff, #4eabfb 46%, #2a509d);
+  border-color: #a7e5ff;
+  box-shadow: 0 0 7px #4097f888;
+}
+.slotMeter small {
+  font: 13px Georgia;
+  color: #abc5e3;
+}
+.dcStat,
+.poolStat {
+  color: #c0a57b;
+  font: 14px Georgia;
+}
+.ailments,
+.returnTurn {
+  font-size: 13px;
+  color: #ffd183;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+.returnTurn {
+  display: flex;
+}
+.ailments {
+  margin-left: auto;
+}
+.skillRack {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  margin: auto;
+}
+.tone-fire {
+  --hue: #ff994e;
+  --shade: #bc3014;
+}
+.tone-gold {
+  --hue: #ecd28d;
+  --shade: #a4692d;
+}
+.tone-sun {
+  --hue: #ffde78;
+  --shade: #e5952c;
+}
+.tone-life {
+  --hue: #70efad;
+  --shade: #1f936b;
+}
+.tone-violet {
+  --hue: #d7a2ff;
+  --shade: #933fff;
+}
+.tone-lilac {
+  --hue: #d6b8ff;
+  --shade: #866ca8;
+}
+.tone-ice {
+  --hue: #6edfff;
+  --shade: #217bd3;
+}
+.tone-sky {
+  --hue: #a4c7ff;
+  --shade: #4870da;
+}
+.tone-rose {
+  --hue: #ff91ba;
+  --shade: #d03b66;
+}
+.runeKey {
+  height: 76px;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  isolation: isolate;
+  color: #eee3cc;
+  background:
+    radial-gradient(
+      ellipse at 50% 30%,
+      color-mix(in srgb, var(--shade) 35%, #15171c),
+      transparent 80%
+    ),
+    linear-gradient(#1c2025, #0e1115);
+  border: 1px solid color-mix(in srgb, var(--hue) 39%, #242028);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px #080909,
+    0 3px 7px #070606aa,
+    inset 0 0 0 2px #0a0c1199;
+  transition:
+    border-color 0.14s,
+    box-shadow 0.15s,
+    translate 0.15s;
+}
+.runeKey::before {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hue), transparent);
+  opacity: 0.68;
+}
+.runeKey:hover,
+.runeKey.armed,
+.runeKey:focus-visible {
+  border-color: var(--hue);
+  box-shadow:
+    inset 0 0 18px color-mix(in srgb, var(--shade) 60%, transparent),
+    0 0 9px color-mix(in srgb, var(--hue) 29%, transparent);
+  translate: 0 -3px;
+}
+.runeKey.armed {
+  outline: 1px solid #ffe7a6;
+  outline-offset: 2px;
+}
+.runeKey.armed:after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: #ffe6a3;
+  box-shadow: 0 0 8px #ffdc98;
+}
+.runeKey.unavailable {
+  filter: saturate(0.26);
+  opacity: 0.58;
+  cursor: help;
+}
+.runeKey.unavailable:hover {
+  opacity: 0.85;
+  translate: none;
+}
+.runeKey .glyph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 48px;
+}
+.runeDrawing {
+  width: 39px;
+  height: 39px;
+  color: var(--hue);
+  filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 5px var(--shade));
+}
+.runeDrawing.ink {
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.6;
+}
+.runeKey kbd,
+.spellTier,
+.runeKey em {
+  position: absolute;
+  top: 4px;
+  line-height: 1;
+  font: 12px Georgia;
+  text-shadow: 0 1px 3px #000;
+}
+.runeKey kbd {
+  left: 5px;
+  color: #c8b99c;
+}
+.spellTier {
+  right: 4px;
+  color: #efe0c7;
+  font-size: 11px;
+}
+.runeKey [data-cost] {
+  width: 6px;
+  height: 6px;
+  position: absolute;
+  top: 37px;
+  left: 6px;
+}
+.runeKey [data-cost="附赠"] {
+  height: 8px;
+  width: 9px;
+}
+.runeKey [data-cost="反应"] {
+  height: 8px;
+  width: 8px;
+}
+.runeKey em {
+  font-size: 9px;
+  color: #ded2c3;
+  right: 3px;
+  top: 34px;
+}
+.runeLabel {
+  line-height: 20px;
+  font-size: 13px;
+  text-shadow: 0 1px 2px black;
+}
+.runeLabel.longName {
+  font-size: 12px;
+}
+.twin .runeKey {
+  height: 54px;
+  flex-direction: row;
+  gap: 4px;
+}
+.twin .glyph {
+  width: 35%;
+  height: 37px;
+}
+.twin .runeDrawing {
+  width: 30px;
+  height: 30px;
+}
+.twin .runeDrawing.ink {
+  width: 25px;
+  height: 25px;
+}
+.twin .runeKey kbd {
+  font-size: 10px;
+}
+.twin .runeKey [data-cost] {
+  bottom: 5px;
+  top: auto;
+}
+.twin .runeKey em {
+  bottom: 2px;
+  top: auto;
+}
+.runeTip,
+.manualBox,
+.skipTurn {
+  position: absolute;
+  z-index: 7;
+  bottom: 100%;
+  margin-bottom: 14px;
+  background: linear-gradient(120deg, #24272efa, #0e131bf7);
+  box-shadow: 0 7px 30px #0009;
+  border: 1px solid #aa8654;
+  border-radius: 6px;
+  white-space: normal;
+}
+.runeTip {
+  width: min(277px, 90cqw);
+  left: clamp(
+    152px,
+    calc(200px + (100% - 330px) * var(--fraction, 0.5)),
+    calc(100% - 152px)
+  );
+  transform: translateX(-50%);
+  padding: 11px 15px;
+  pointer-events: none;
+  color: #c9bfae;
+  font-size: 13px;
+}
+.runeTip.pinned {
+  pointer-events: auto;
+}
+.runeTip > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.runeTip b {
+  color: var(--hue);
+  font-size: 16px;
+  margin-right: auto;
+}
+.runeTip .runeDrawing {
+  height: 26px;
+  width: 26px;
+}
+.runeTip p {
+  margin: 7px 0 0;
+  color: #ebe2d3;
+  font-size: 14px;
+}
+.runeTip small {
+  color: #ffaf91;
+  display: block;
+  margin-top: 6px;
+}
+.manualBox,
+.skipTurn,
+.battleStage .counter {
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 97%;
+  gap: 12px;
+  padding: 10px 16px;
+}
+.manualBox small {
+  display: block;
+}
+.battleStage .counter {
+  bottom: 0;
+  z-index: 8;
+  position: relative;
+  order: 0;
+  flex: none;
+  margin-top: -72px;
+  min-height: 72px;
+}
+.battleStage .aimBox {
+  bottom: 12px;
+}
+.aimRanks {
+  display: flex;
+  gap: 3px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #090e15;
+}
+.aimRanks button {
+  color: #bedaff;
+  font-size: 13px;
+  padding: 6px 9px;
+}
+.aimRanks button[aria-pressed="true"] {
+  background: #284462;
+  color: #e6f5ff;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #7397bf;
+}
+.battleStage.map:has(.order) .zoom {
+  bottom: 14px;
+  top: auto;
+  right: 13px;
+}
+.battleStage .atlas {
+  bottom: 65px;
+  right: 13px;
+}
+.targetHalo {
+  z-index: 3;
+  border-radius: 50%;
+  outline: 2px solid var(--mark);
+  box-shadow: 0 0 10px var(--mark);
+  --mark: #fc8863;
+  scale: 1;
+  pointer-events: none;
+}
+.targetHalo.friendly {
+  --mark: #76edb2;
+}
+.targetHalo span {
+  position: absolute;
+  bottom: calc(100% + var(--cell) * 0.74);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--mark);
+  border: 1px solid var(--mark);
+  background: #151313ed;
+  font-weight: 600;
+  padding: 1px 2px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-size: clamp(9px, calc(var(--cell) * 0.31), 14px);
+}
+.battleStage.map:has(.order) .viewport:has(.aimBox) .zoom {
+  display: none;
+}
+.battleStage .viewport:has(.aimBox) .atlas {
+  display: none;
+}
+@container arena (max-width: 1080px) {
+  .battleBar {
+    grid-template-columns: 145px minmax(0, 1fr) 96px;
+    gap: 11px;
+    padding: 6px 10px 9px;
+  }
+  .avatarSeal .face {
+    width: 47px;
+    height: 47px;
+  }
+  .plateStats strong {
+    font-size: 16px;
+  }
+  .plateStats small,
+  .runeLabel {
+    font-size: 12px;
+  }
+  .resourceLine {
+    gap: 10px;
+    justify-content: center;
+  }
+  .resourceLine .split,
+  .poolStat,
+  .dcStat {
+    display: none;
+  }
+  .endSeal {
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+  .battleShelf:before,
+  .battleShelf:after {
+    display: none;
+  }
+  .twin .runeLabel {
+    font-size: 12px;
+  }
+  .twin .runeKey {
+    height: 55px;
+    flex-direction: column;
+    gap: 0;
+  }
+  .twin .glyph {
+    height: 31px;
+    width: 100%;
+  }
+  .twin .runeDrawing {
+    width: 27px;
+    height: 27px;
+  }
+  .twin .runeKey [data-cost] {
+    top: 24px;
+  }
+  .twin .runeKey em {
+    top: 24px;
+  }
+}
+@container arena (max-width: 840px) {
+  .battleBar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 5px 9px 10px;
+  }
+  .battleShelf {
+    grid-row: 1;
+    grid-column: 1/-1;
+  }
+  .emberPersona,
+  .passTurn,
+  .plateLinks {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+  }
+  .heroPlate {
+    flex: 1;
+    min-width: 0;
+    gap: 7px;
+  }
+  .plateStats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .vigor {
+    width: 80px;
+    flex: none;
+    margin: 0;
+  }
+  .plateStats small {
+    display: none;
+  }
+  .avatarSeal .face {
+    width: 32px;
+    height: 32px;
+  }
+  .avatarSeal > .acGem {
+    font-size: 11px;
+    width: 18px;
+    height: 20px;
+    right: -5px;
+  }
+  .avatarSeal > .acGem svg {
+    width: 20px;
+    height: 20px;
+  }
+  .plateStats strong {
+    font-size: 14px;
+  }
+  .endSeal {
+    height: 38px;
+    flex-direction: row;
+    padding: 0 14px;
+    border-radius: 7px;
+    font-size: 14px;
+  }
+  .endSeal svg {
+    width: 16px;
+  }
+  .stopEncounter {
+    order: -1;
+  }
+  .resourceLine {
+    height: 26px;
+    gap: 13px;
+  }
+  .runeTip {
+    left: clamp(146px, calc(100% * var(--fraction)), calc(100% - 146px));
+  }
+  .drillNav {
+    left: 8px;
+    top: 68px;
+  }
+  .battleStage .atlas {
+    bottom: 56px;
+  }
+  .battleStage .counter,
+  .manualBox {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .battleStage .rail {
+    top: 48%;
+  }
+  .twin .runeKey {
+    height: 55px;
+  }
+}
+@container arena (max-width: 565px) {
+  .battleBar {
+    padding: 5px 6px 7px;
+    gap: 6px;
+  }
+  .resourceLine {
+    gap: 9px;
+    font-size: 12px;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .resourceLine > * {
+    gap: 4px;
+  }
+  .resourceLine .steps svg,
+  .slotMeter small,
+  .economy s,
+  .plateLinks svg,
+  .drillNav svg,
+  .endSeal svg {
+    display: none;
+  }
+  .slotMeter,
+  .steps,
+  .plateLinks button,
+  .endSeal {
+    font-size: 12px;
+  }
+  .slotMeter i {
+    width: 6px;
+    height: 10px;
+  }
+  .slotMeter em {
+    gap: 2px;
+  }
+  .plateStats .vigor {
+    width: 60px;
+    font-size: 11px;
+  }
+  .plateStats {
+    gap: 3px;
+  }
+  .endSeal {
+    padding: 0 9px;
+  }
+  .plateLinks {
+    gap: 2px;
+  }
+  .plateLinks button {
+    padding: 5px;
+  }
+  .stopEncounter {
+    font-size: 11px;
+    padding: 1px;
+  }
+  .passTurn {
+    gap: 1px;
+  }
+  .skillRack {
+    gap: 3px;
+  }
+  .skillRack .runeKey {
+    height: 52px;
+    gap: 0;
+    flex-direction: column;
+  }
+  .skillRack .glyph {
+    height: 30px;
+    width: 100%;
+  }
+  .skillRack .runeDrawing {
+    width: 24px;
+    height: 24px;
+  }
+  .skillRack .runeKey kbd {
+    display: none;
+  }
+  .skillRack .runeKey [data-cost] {
+    width: 5px;
+    height: 5px;
+    top: 19px;
+    left: 4px;
+  }
+  .skillRack .runeKey em {
+    top: 19px;
+    font-size: 8px;
+  }
+  .spellTier {
+    font-size: 9px;
+    top: 2px;
+    right: 2px;
+  }
+  .skillRack .runeLabel {
+    font-size: min(11px, calc((100cqw - 45px) / var(--cols) / 4));
+    letter-spacing: -0.1px;
+    line-height: 15px;
+  }
+  .skillRack .runeLabel.longName {
+    font-size: min(10px, calc((100cqw - 45px) / var(--cols) / 5));
+  }
+  .drillNav a {
+    font-size: 12px;
+    padding: 2px 5px;
+  }
+  .drillNav {
+    top: 64px;
+    left: 6px;
+  }
+  .battleStage .aimBox,
+  .manualBox {
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    padding: 6px;
+    bottom: 4px;
+  }
+  .manualBox {
+    bottom: 100%;
+  }
+  .manualBox > div:first-child {
+    width: 100%;
+    text-align: center;
+  }
+  .battleStage .rail {
+    left: 5px;
+    top: 48%;
+  }
+  .battleStage .rail button {
+    height: 29px;
+    width: 28px;
+  }
+  .battleStage .hint {
+    top: 100px;
+  }
+  .battleStage .atlas {
+    right: 6px;
+    bottom: 48px;
+  }
+  .battleStage.map:has(.order) .zoom {
+    bottom: 6px;
+    right: 5px;
+  }
+}
+@media (max-height: 600px) {
+  .battleStage .battleBar {
+    padding-block: 3px 6px;
+    gap: 6px;
+  }
+  .battleStage .runeKey {
+    height: 38px;
+    flex-direction: row;
+    gap: 3px;
+  }
+  .battleStage .runeKey kbd,
+  .battleStage .runeKey em,
+  .battleStage .runeKey i,
+  .battleStage .spellTier,
+  .battleStage .atlas {
+    display: none;
+  }
+  .battleStage .runeKey .glyph {
+    width: 22px;
+    height: 22px;
+  }
+  .battleStage .runeKey .runeDrawing {
+    width: 21px;
+    height: 21px;
+  }
+  .battleStage .runeKey .runeLabel {
+    font-size: 11px;
+  }
+  .battleStage .resourceLine {
+    height: 21px;
+    margin-bottom: 3px;
+  }
+  .battleStage .endSeal {
+    height: 34px;
+  }
+  .battleStage .rail {
+    display: none;
+  }
+  .battleStage .drillNav {
+    top: 4px;
+  }
+  .battleStage .hint {
+    top: 47px;
+  }
+  .battleStage .aimBox {
+    bottom: 3px;
+  }
+  .battleStage .counter {
+    min-height: 0;
+    margin-top: -50px;
+  }
+}
+.battleStage .avatarSeal .face {
+  position: relative;
+  inset: auto;
+}
+.battleStage .avatarSeal .kinPortrait {
+  overflow: hidden;
+}
+.targetHalo span.low {
+  border-color: #e69a63;
+  color: #ffc18e;
+}
+.targetHalo span.high {
+  border-color: #70efad;
+  color: #91f2be;
+}
+@container arena (max-width:565px) {
+  .battleStage .atlas {
+    display: none;
+  }
+  .battleStage .counter {
+    margin-top: -99px;
+    min-height: 99px;
+  }
+  .battleStage .runeTip {
+    z-index: 10;
+  }
+  .battleStage .skillRack.twin:has(.runeKey:nth-child(13)) .runeKey {
+    height: 47px;
+  }
+  .battleStage .skillRack.twin:has(.runeKey:nth-child(13)) .glyph {
+    height: 26px;
+  }
+  .battleStage .skillRack.twin:has(.runeKey:nth-child(13)) .runeDrawing {
+    height: 22px;
+    width: 22px;
+  }
+}
+@container arena (max-width:365px) {
+  .plateStats .vigor {
+    width: 50px;
+  }
+  .plateLinks button {
+    padding: 4px 3px;
+  }
+  .passTurn .stopEncounter {
+    font-size: 10px;
+  }
+  .passTurn .endSeal {
+    letter-spacing: 0;
+    padding: 0 7px;
+  }
+  .avatarSeal {
+    display: none;
+  }
+  .resourceLine {
+    gap: 6px;
+  }
+}
+@media (max-height: 600px) {
+  .battleStage .runeKey {
+    height: 40px;
+    flex-direction: column;
+    gap: 0;
+  }
+  .battleStage .runeKey .runeLabel {
+    font-size: 10px;
+    line-height: 12px;
+  }
+  .battleStage .runeKey .glyph {
+    width: 21px;
+    height: 21px;
+  }
+  .battleStage .drillNav {
+    left: 5px;
+    padding: 1px;
+  }
+  .battleStage .drillNav svg {
+    display: none;
+  }
+  .battleStage .drillNav a {
+    font-size: 11px;
+  }
+  .battleStage .viewport:has(.aimBox) .aimBox {
+    flex-wrap: nowrap;
+    width: auto;
+    min-width: 70%;
+  }
+  .battleStage .viewport:has(.aimBox) .aimBox small {
+    font-size: 11px;
+  }
+}

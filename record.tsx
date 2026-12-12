@@ -1,4 +1,5 @@
 "use client";
+import { prepared } from "./combat";
 import { useState } from "react";
 import { ArrowUpCircle, Check, ScrollText, Dices, Gem } from "lucide-react";
 import { type Unit, type Cmd, type Game, profile } from "./game";
@@ -422,13 +423,14 @@ export function RecordBook({ g, u, dm, own, act }: Props) {
             )}
             {spells.first && (
               <>
-                起始推荐 · {spells.first}
+                {spells.ready ? "当前准备" : "已知法术"} ·{" "}
+                {prepared(u).filter(Boolean).join(" ") || "无"}
                 <br />
               </>
             )}
             {spells.book && (
               <>
-                法术书 · {spells.book}
+                起始法术书 · {spells.book}
                 <br />
               </>
             )}

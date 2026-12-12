@@ -25,6 +25,11 @@ import {
   type Pos,
   type Game,
 } from "./game";
+import { CombatFx } from "./combat-fx";
+import { legalTarget } from "./hotbar";
+import { slots } from "./hero";
+import { stateText } from "./combat";
+import { library, rangePreview } from "./spells";
 import { Face } from "./doll";
 import { faceIndex, usesLayers } from "./appearance";
 import { Atlas, Traces } from "./atlas";
@@ -119,6 +124,44 @@ export default function Board({
   const [grid, toggle] = useState(false),
     [from, setFrom] = useState<Pos | null>(null),
     [hover, over] = useState<Pos | null>(null);
+  const [lock, lockOn] = useState<Pos | null>(null);
+  const aimKey = mode.split("|").slice(0, 2).join("|");
+  useEffect(() => lockOn(null), [aimKey, u?.id, g.turn]);
+  const spell =
+    mode.startsWith("cast|") && u
+      ? library(u).find((t) => t.name === mode.split("|")[1])
+      : undefined;
+  const rank = Number(mode.split("|")[2]);
+  const aimAt = lock || hover;
+  const area =
+    spell && u && aimAt && valid(aimAt)
+      ? rangePreview(g, u, spell, aimAt)
+      : null;
+  const targeting = !!(
+    g.round &&
+    u &&
+    can &&
+    (spell?.shape === "单体" ||
+      ["attack", "martial", "aid", "lay"].includes(mode))
+  );
+  const legal = useMemo(
+    () =>
+      targeting && u
+        ? g.units
+            .map((t) => ({ t, label: legalTarget(g, u, t, mode) }))
+            .filter((x) => x.label)
+        : [],
+    [g, u, mode, targeting],
+  );
+  const [fx, play] = useState<Game["fx"]>();
+  const lastFx = useRef(g.fx?.id);
+  useEffect(() => {
+    if (!g.fx || lastFx.current === g.fx.id) return;
+    lastFx.current = g.fx.id;
+    play(g.fx);
+    const timer = setTimeout(() => play(undefined), 1450);
+    return () => clearTimeout(timer);
+  }, [g.fx?.id]);
   const eTouch = useRef(false),
     overlap = useRef(false);
   const drag = useRef<{
@@ -238,7 +281,10 @@ export default function Board({
       mini &&
       !e.shiftKey &&
       !editing &&
-      ["move", "attack", "magic", "word", "lay", "martial"].includes(mode) &&
+      (spell?.shape === "单体" ||
+        ["move", "aid", "attack", "magic", "word", "lay", "martial"].includes(
+          mode,
+        )) &&
       !g.units.some((t) => !dist(t, p)) &&
       !s.items.some((o) => idx(o) === idx(p) && !!artOf(o))
     ) {
@@ -275,6 +321,10 @@ export default function Board({
   };
   const choose = (p: Pos, t?: Unit) => {
     if (preview && mode !== "measure") return;
+    if (spell) {
+      lockOn({ x: p.x, y: p.y });
+      return;
+    }
     if (mode === "ping") {
       act({ op: "ping", ...p });
       setMode("move");
@@ -298,7 +348,9 @@ export default function Board({
       }
     } else if (mode === "add") {
       act({ op: "add", k: spawn, ...p });
-    } else if (["attack", "word", "magic", "lay", "martial"].includes(mode)) {
+    } else if (
+      ["attack", "word", "magic", "lay", "martial", "aid"].includes(mode)
+    ) {
       if (t) act({ op: mode, id: u?.id, target: t.id });
     } else if (mode === "move") {
       if (preview) return;
@@ -314,9 +366,11 @@ export default function Board({
       if (editing) return;
       if (t) select(t);
       else if (can && u) act({ op: "move", id: u.id, ...p });
-    } else if (t && !editing) select(t);
+    } else if (mode.startsWith("manual|") || mode === "release") return;
+    else if (t && !editing) select(t);
     else if (can && u && mode === "move") act({ op: "move", id: u.id, ...p });
   };
+  const pickedTarget = hover && legal.find(({ t }) => !dist(t, hover));
   const hint =
     mode === "measure"
       ? from
@@ -328,15 +382,26 @@ export default function Board({
           ? "点击空地放置" + kinds[spawn].title
           : mode === "pan"
             ? "拖动以平移地图"
-            : mode === "word" || mode === "lay"
-              ? "选择要治疗的队友"
-              : ["attack", "magic", "martial"].includes(mode)
-                ? "选择一个敌对目标"
-                : "";
+            : mode === "aid"
+              ? "选择相邻的濒死队友"
+              : mode === "word" || mode === "lay"
+                ? "选择要治疗的队友"
+                : ["attack", "magic", "martial"].includes(mode)
+                  ? pickedTarget
+                    ? pickedTarget.t.name +
+                      " · " +
+                      dist(u!, pickedTarget.t) +
+                      " 尺 · " +
+                      pickedTarget.label +
+                      " 命中"
+                    : legal.length
+                      ? "选择敌人 · 预计命中率"
+                      : "没有可攻击的目标"
+                  : "";
   return (
     <div
       ref={frame}
-      className={"viewport " + mode}
+      className={"viewport " + (spell ? "casting" : mode)}
       onWheel={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
         change(
@@ -590,6 +655,26 @@ export default function Board({
             </b>
           </>
         )}
+        {area?.cells.map((i) => (
+          <div
+            key={"spell" + i}
+            className={
+              "tile inRange " +
+              (area.error
+                ? "blocked"
+                : area.friends.some((t) => idx(t) === i)
+                  ? "danger"
+                  : area.targets.some((t) => idx(t) === i)
+                    ? "victim"
+                    : "")
+            }
+            style={where(pos(i))}
+          />
+        ))}
+        {spell && aimAt && valid(aimAt) && (
+          <div className="tile cross" style={where(aimAt)} />
+        )}
+        {fx && <CombatFx key={fx.id} cue={fx} />}
         {g.units.map((t) => (
           <Walker
             key={t.id}
@@ -601,18 +686,30 @@ export default function Board({
             selected={u?.id === t.id}
             turn={t.id === g.current}
             choose={() => choose(t, t)}
-            title={t.name + " · " + profile(t).title + " · " + t.hp + " HP"}
+            title={
+              t.name +
+              " · " +
+              profile(t).title +
+              " · " +
+              t.hp +
+              " HP " +
+              stateText(g, t)
+            }
           >
             {!mini && <Portrait k={t.k} unit={t} />}
             <Life u={t} />
-            {hover && !dist(hover, t) && (
+            {hover && !dist(hover, t) && !targeting && (
               <span className="nametag">
                 {t.name} · {t.hp} HP
                 {u && u !== t ? " · " + dist(u, t) + " 尺" : ""}
               </span>
             )}
             {t.id === u?.id && <span className="pointer" />}
-            {t.dodge && <b>闪避</b>}
+            {(t.dodge || stateText(g, t)) && (
+              <b className="statusTag">
+                {stateText(g, t).split(" · ")[0] || "闪避"}
+              </b>
+            )}
           </Walker>
         ))}
         {mode === "move" &&
@@ -626,6 +723,30 @@ export default function Board({
                 </span>
               </div>
             ))}
+        {legal.map(({ t, label }) => (
+          <div
+            key={"pick" + t.id}
+            style={where(t)}
+            className={
+              "tile targetHalo " +
+              (u && u.k >= 4 === t.k >= 4 ? "friendly" : "hostile")
+            }
+          >
+            {label !== "选取" && (
+              <span
+                className={
+                  label.includes("劣势")
+                    ? "low"
+                    : label.includes("优势")
+                      ? "high"
+                      : ""
+                }
+              >
+                {label.split(" ").at(-1)}
+              </span>
+            )}
+          </div>
+        ))}
         {marker && g.mark && (
           <div className="marker" style={where(g.mark)}>
             <MapPin />
@@ -634,6 +755,84 @@ export default function Board({
         )}
       </div>
       <div className="shade" />
+      {spell && u && (
+        <div className="aimBox metal">
+          <div>
+            <b>
+              {spell.name}　{rank ? rank + " 环 · " : ""}
+              {spell.shape} {spell.range} 尺 · {spell.bonus ? "附赠" : "动作"}{" "}
+              {rank === 2 && spell.base === 1
+                ? (
+                    {
+                      魔法飞弹: "4 枚",
+                      燃烧之手: "4d6",
+                      疗伤术: "2d8 + 调整值",
+                      治愈真言: "2d4 + 调整值",
+                    } as Record<string, string>
+                  )[spell.name]
+                : ""}
+            </b>
+            <small
+              className={area?.friends.length || area?.error ? "warning" : ""}
+            >
+              {area?.error ||
+                (area?.friends.length
+                  ? "⚠ 波及友军 " +
+                    area.friends.map((x) => x.name).join("、") +
+                    "　"
+                  : "") +
+                  (area?.targets.length
+                    ? "命中范围内 · " +
+                      area.targets.map((x) => x.name).join("、")
+                    : lock
+                      ? "范围内没有角色"
+                      : "点击地图锁定，可再次点选调整")}
+            </small>
+            {spell.focus && u.focus && (
+              <small className="warning">将结束 {u.focus.name}</small>
+            )}
+          </div>
+          {spell.base === 1 && slots(u)[0] > 0 && slots(u)[1] > 0 && (
+            <div className="aimRanks">
+              {[1, 2].map((n) => (
+                <button
+                  aria-pressed={n === rank}
+                  disabled={!(n === 1 ? u.slots : u.upper)}
+                  key={n}
+                  onClick={() => setMode("cast|" + spell.name + "|" + n)}
+                >
+                  {n === 1 ? "一环" : "升至二环"}
+                </button>
+              ))}
+            </div>
+          )}
+          <button
+            className="gold"
+            disabled={!lock || !!area?.error || !area || !can}
+            onClick={() => {
+              if (lock && area)
+                act({
+                  op: "cast",
+                  id: u.id,
+                  text: spell.name,
+                  value: rank,
+                  x: lock.x,
+                  y: lock.y,
+                  target: area.targets[0]?.id,
+                  confirm: area.friends
+                    .map((x) => x.id)
+                    .sort()
+                    .join(","),
+                });
+            }}
+          >
+            {area?.friends.length ? "确认误伤" : rank ? "确认施法" : "确认吐息"}
+          </button>
+          <button aria-label="取消施法" onClick={() => setMode("move")}>
+            <X />
+          </button>
+        </div>
+      )}
       {!editing && (edgeX > 1 || edgeY > 1) && (
         <Atlas
           game={g}

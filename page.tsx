@@ -25,7 +25,6 @@ import {
   Tent,
   Check,
   Heart,
-  Sparkles,
   Castle,
   UserRound,
   Settings2,
@@ -49,10 +48,16 @@ import "./effects.css";
 import "./paint.css";
 import "./atlas.css";
 import "./builder.css";
+import "./tactics.css";
+import "./battlebar.css";
+import { BattleBar } from "./battlebar";
+import { Tactics, Quick, Requests } from "./tactics";
+import { ac, stateText, has } from "./combat";
+import { practice } from "./practice";
 import { Builder } from "./creator";
 import { RecordBook } from "./record";
 import { type Build } from "./phb";
-import { role, level, skillButton, available, relics } from "./hero";
+import { level, available, relics } from "./hero";
 import { profile } from "./game";
 import Wardrobe from "./wardrobe";
 import { Shirt } from "lucide-react";
@@ -72,7 +77,7 @@ type Session = { code: string; token: string; who: string };
 type Packet = Session & { game: Game; version: number; error?: string };
 const blank = { code: "", token: "", who: "DM" };
 const post = async (body: object): Promise<Packet> => {
-  if(location.protocol==="file:")throw new Error("离线版可单人试团。多人联机请按 README 启动本地服务。");
+  if(location.protocol==="file:") throw new Error("离线版可单人试团。多人联机请按 README 启动本地服务。");
   const res = await fetch("/api/room", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -194,6 +199,8 @@ export default function Table() {
   const can =
     !!u &&
     !!u.hp &&
+    !g.pending &&
+    !has(g, u, "麻痹") &&
     (dm || s.who === u.owner) &&
     (!fight || g.current === u.id);
   const k = u ? profile(u) : null;
@@ -263,6 +270,10 @@ export default function Table() {
       toastMsg(game.log.at(-1)!.text.slice(0, 90));
     live.current = game;
     update(game);
+    if (game.pending && game.pending.key !== prior.pending?.key) {
+      show("");
+      tool("move");
+    }
     if (reset || game.turn !== prior.turn) {
       const active = game.units.find((t) => t.id === game.current);
       const mine = game.units.find((t) => t.owner === who);
@@ -315,7 +326,8 @@ export default function Table() {
     sessionStorage.setItem("ember.last", JSON.stringify(next));
     accept(packet?.game || read("ember.demo") || fresh(true), next.who, true);
     panel(window.innerWidth > 800);
-    if (location.hash) window.history.replaceState(null, "", location.pathname);
+    if (location.hash || location.search.includes("practice="))
+      window.history.replaceState(null, "", location.pathname);
   }
   async function connect(
     op: string,
@@ -345,13 +357,15 @@ export default function Table() {
     figurines(read("ember.mini") !== false);
     panel(window.innerWidth > 800);
     list(read("ember.rooms") || []);
-    accept(read("ember.demo") || fresh(true), "DM", true);
+    const practiceFlag = new URLSearchParams(location.search).get("practice");
+    const drill = practiceFlag==="1" || (practiceFlag===null && location.protocol==="file:");
+    accept(drill ? practice() : read("ember.demo") || fresh(true), "DM", true);
     const invite = new URLSearchParams(location.hash.slice(1)).get("join");
     const last = JSON.parse(sessionStorage.getItem("ember.last") || "null");
     if (invite) {
       setCode(invite.toUpperCase());
       show("join");
-    } else if (last?.code) void connect("sync", last);
+    } else if (!drill && last?.code) void connect("sync", last);
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         show("");
@@ -400,7 +414,7 @@ export default function Table() {
         apply(next, "DM", { turn: g.turn, ...c });
         remember(next);
         accept(next);
-        save("ember.demo", next);
+        if (!next.practice) save("ember.demo", next);
       } else {
         const a = await post({ ...s, op: "act", cmd: { turn: g.turn, ...c } });
         if (n !== seq.current) return;
@@ -409,6 +423,17 @@ export default function Table() {
           accept(a.game);
         }
       }
+      if (
+        [
+          "prepare",
+          "condition",
+          "declare",
+          "close",
+          "challenge",
+          "resolve",
+        ].includes(c.op)
+      )
+        return;
       if (c.op === "recruit") {
         const hero = live.current.units.find(
           (t) => !oldIds.has(t.id) && t.owner === "DM" && t.card,
@@ -420,6 +445,11 @@ export default function Table() {
           toastMsg(hero.name + " 已加入队伍 · 点击左下角查看角色卡");
         }
       }
+      if (c.op === "release") {
+        tool("move");
+        return;
+      }
+      if (c.op === "spend") tool("move");
       if (c.op === "spend") {
         toastMsg("已扣除一次职业资源");
         return;
@@ -486,9 +516,6 @@ export default function Table() {
   function roll(d: number) {
     void act({ op: "roll", die: d, count: 1, value: 0 });
   }
-  function target(op: string) {
-    tool(mode === op ? "move" : op);
-  }
   const roomLink = ready
     ? location.origin + location.pathname + "#join=" + s.code
     : "";
@@ -499,24 +526,9 @@ export default function Table() {
     );
   }
   const logs = ready ? g.log : [];
-  const [special, skill] = u ? skillButton(u) : ["", ""];
-  const specialReady =
-    u &&
-    (special === "surge"
-      ? !g.action && u.surge
-      : special === "magic"
-        ? g.action && u.slots
-        : special === "lay"
-          ? g.action && u.pool
-          : g.bonus &&
-            (special === "wind"
-              ? u.wind
-              : special === "word"
-                ? u.slots
-                : special === "rage"
-                  ? u.pool && !u.rage
-                  : true));
   const modalTitle: Record<string, string> = {
+    tactics: "战术与法术书",
+    request: "自由行动声明",
     creator: "创建角色 · 车卡",
     joinCard: "车卡入团",
     ambience: "画面与声音",
@@ -564,7 +576,7 @@ export default function Table() {
         </div>
         <button className="roomName" onClick={() => show("room")}>
           <Castle />
-          {demo ? "单人试团" : g.title}
+          {g.practice ? "渡口演练" : demo ? "单人试团" : g.title}
           <ChevronDown />
         </button>
         <div className={"phase " + (fight ? "battle" : "")}>
@@ -631,7 +643,7 @@ export default function Table() {
         </div>
       </header>
       <section className="layout">
-        <div className="map">
+        <div className={fight ? "map battleStage" : "map"}>
           <Board
             key={s.token + g.scene.map}
             game={viewed}
@@ -667,6 +679,19 @@ export default function Table() {
             spawn={spawn}
             focus={focus}
           />
+          {!editing &&
+            u &&
+            (!fight || g.pending) &&
+            !mode.startsWith("cast|") && (
+              <Quick
+                g={g}
+                u={u}
+                who={s.who}
+                act={act}
+                show={show}
+                demo={demo}
+              />
+            )}
           {!fight && (
             <div className="sceneTools metal">
               {dm && (
@@ -730,10 +755,29 @@ export default function Table() {
                     <small>{t.init}</small>
                   </button>
                 ))}
-              <b>{current?.name} 行动中</b>
+              <b>
+                {current?.name}{" "}
+                {current && (!current.hp || has(g, current, "麻痹"))
+                  ? stateText(g, current).split(" · ")[0]
+                  : "行动中"}
+              </b>
             </div>
           )}
-          {!editing && (
+          {fight && u && (
+            <BattleBar
+              key={u.id + ":" + g.turn}
+              g={g}
+              u={u}
+              who={s.who}
+              mode={mode}
+              tool={tool}
+              show={show}
+              act={act}
+              select={select}
+              dialog={dialog}
+            />
+          )}
+          {!editing && !fight && (
             <div className="dock">
               {u && k ? (
                 <button
@@ -752,7 +796,7 @@ export default function Table() {
                       <Heart />
                       {u.hp}/{k.hp}
                       <Shield />
-                      {k.ac}
+                      {ac(g, u)}
                       <Footprints />
                       {fight && current === u ? g.move : k.speed}尺
                     </div>
@@ -761,103 +805,19 @@ export default function Table() {
               ) : (
                 <button onClick={() => show("dm")}>添加角色</button>
               )}
-              {!fight ? (
-                <div className="tray metal">
-                  {[4, 6, 8, 10, 12, 20].map((n) => (
-                    <button
-                      key={n}
-                      title={"投掷 d" + n}
-                      onClick={() => roll(n)}
-                    >
-                      <Die n={n} />
-                    </button>
-                  ))}
-                  <i />
-                  <button title="自定义掷骰" onClick={() => show("dice")}>
-                    <Settings2 />
+              <div className="tray metal">
+                {[4, 6, 8, 10, 12, 20].map((n) => (
+                  <button key={n} title={"投掷 d" + n} onClick={() => roll(n)}>
+                    <Die n={n} />
                   </button>
-                </div>
-              ) : (
-                <div className="actions metal">
-                  {can && u ? (
-                    <>
-                      <button
-                        disabled={!g.action}
-                        className={mode === "attack" ? "on" : ""}
-                        onClick={() => target("attack")}
-                      >
-                        <Swords />
-                        攻击
-                      </button>
-                      <button
-                        disabled={!g.action}
-                        onClick={() => act({ op: "dash", id: u.id })}
-                      >
-                        <Footprints />
-                        疾走
-                      </button>
-                      <button
-                        disabled={!g.action}
-                        onClick={() => act({ op: "dodge", id: u.id })}
-                      >
-                        <Shield />
-                        闪避
-                      </button>
-                      {skill && (
-                        <button
-                          disabled={!specialReady}
-                          className={"magic " + (mode === special ? "on" : "")}
-                          onClick={() =>
-                            ["magic", "word", "lay"].includes(special)
-                              ? target(special)
-                              : act({ op: special, id: u.id })
-                          }
-                        >
-                          <Sparkles />
-                          {skill}
-                        </button>
-                      )}
-                      {role(u) === 0 && u.surge && u.wind && (
-                        <button
-                          disabled={g.action}
-                          onClick={() => act({ op: "surge", id: u.id })}
-                        >
-                          <Sparkles />
-                          动作如潮
-                        </button>
-                      )}
-                      {role(u) === 7 && (
-                        <button
-                          disabled={!g.bonus || g.monk !== g.turn}
-                          onClick={() => target("martial")}
-                        >
-                          <Sparkles />
-                          武艺
-                        </button>
-                      )}
-                    </>
-                  ) : (
-                    <button
-                      onClick={() => {
-                        if (current) select(current, true);
-                      }}
-                    >
-                      查看 {current?.name} 的回合
-                    </button>
-                  )}
-                </div>
-              )}
+                ))}
+                <i />
+                <button title="自定义掷骰" onClick={() => show("dice")}>
+                  <Settings2 />
+                </button>
+              </div>
               <div className="combat">
-                {fight ? (
-                  <button
-                    className="gold"
-                    disabled={!dm && current?.owner !== s.who}
-                    onClick={() => act({ op: "end", id: g.current })}
-                  >
-                    <Check />
-                    结束回合
-                  </button>
-                ) : dm ? (
+                {dm ? (
                   <button
                     className="gold"
                     onClick={() =>
@@ -871,11 +831,6 @@ export default function Table() {
                   <button className="gold" onClick={() => show("sheet")}>
                     <UserRound />
                     角色卡
-                  </button>
-                )}
-                {fight && dm && (
-                  <button className="endFight" onClick={() => show("stop")}>
-                    结束战斗
                   </button>
                 )}
               </div>
@@ -1055,7 +1010,11 @@ export default function Table() {
           <section
             className={
               "modal " +
-              (["creator", "joinCard"].includes(dialog) ? "bookModal" : "")
+              (["creator", "joinCard"].includes(dialog)
+                ? "bookModal"
+                : ["tactics", "request"].includes(dialog)
+                  ? "tacticsModal"
+                  : "")
             }
             role="dialog"
             aria-modal="true"
@@ -1069,6 +1028,22 @@ export default function Table() {
               </button>
             </h2>
             <div className="content">
+              {dialog === "tactics" && u && (
+                <Tactics
+                  key={u.id}
+                  g={g}
+                  u={u}
+                  who={s.who}
+                  act={act}
+                  aim={(m) => {
+                    tool(m);
+                    show("");
+                  }}
+                />
+              )}
+              {dialog === "request" && u && (
+                <Requests g={g} u={u} who={s.who} act={act} />
+              )}
               {["creator", "joinCard"].includes(dialog) && (
                 <Builder
                   key={dialog}
@@ -1257,10 +1232,20 @@ export default function Table() {
                   </button>
                   <button
                     className="item"
-                    onClick={() => (demo ? show("reset") : enter())}
+                    onClick={() =>
+                      g.practice
+                        ? location.assign("?practice=0")
+                        : demo
+                          ? show("reset")
+                          : enter()
+                    }
                   >
                     <Flame />
-                    {demo ? "重置单人试团" : "返回单人试团"}
+                    {g.practice
+                      ? "退出演练"
+                      : demo
+                        ? "重置单人试团"
+                        : "返回单人试团"}
                     <ChevronRight />
                   </button>
                   {history.length > 0 && (
@@ -1466,9 +1451,18 @@ export default function Table() {
                     Esc 取消。点击结束回合交棒，敌人由 DM 操控。
                   </p>
                   <p>
-                    过桥须走桥面，其他地形由 DM
-                    裁定。生命归零会倒地并跳过回合，一方全倒地则自动结束战斗。反应、借机攻击、掩护、死亡豁免和未收录的法术由
-                    DM 掷骰裁定并手动调血。
+                    战斗时直接点底栏技能或按图标上的数字键。绿色菱形代表动作，琥珀三角代表附赠动作，蓝色圆环代表反应。悬停查看消耗和不可用原因。标有
+                    DM
+                    的技能需要手动裁定。选中法术后可以切换环阶，点地图锁定范围，点别处可调整，红色斜纹提示误伤。护盾术在能挡住攻击或飞弹时询问。离开敌人的近战范围会引发借机攻击，先用「撤离」即可避免。反应可由
+                    DM 代选。
+                  </p>
+                  <p>
+                    生命归零后在回合开始自动掷死亡豁免，回合结束仍需交棒。可点「救助」选择相邻队友，或用治疗法术让其苏醒。恢复生命后记得起身。一方全倒下时自动结束战斗，探索时仍能手动掷死亡豁免。战斗结束会清除专注。
+                  </p>
+                  <p>
+                    探索时可调整准备法术。当前自动结算部分一、二环法术，魔法飞弹集中于单一目标。未收录的法术、掩护和特殊地形由
+                    DM 裁定。点击「行动声明」描述计划，DM
+                    可以发起至多三次技能检定，并在结算后叙述后果。
                   </p>
                 </>
               )}
@@ -1604,7 +1598,7 @@ export default function Table() {
                       结束战斗
                     </button>
                   )}
-                  {demo && (
+                  {demo && !g.practice && (
                     <button className="item" onClick={() => show("reset")}>
                       <RotateCcw />
                       重置试团
@@ -1619,11 +1613,17 @@ export default function Table() {
                     <div>
                       <strong>{u.name}</strong>
                       <p>
-                        {k.race} · {k.title} · 护甲 {k.ac} · 速度 {k.speed} 尺
+                        {k.race} · {k.title} · 护甲 {ac(g, u)} · 速度 {k.speed}{" "}
+                        尺
                       </p>
                       <Life u={u} />
                     </div>
                   </div>
+                  <button className="item" onClick={() => show("tactics")}>
+                    <BookOpen />
+                    战术与法术书　{stateText(g, u).slice(0, 12)}
+                    <ChevronRight />
+                  </button>
                   {(dm || u.owner === s.who) && (
                     <button className="item" onClick={() => show("wardrobe")}>
                       <Shirt />

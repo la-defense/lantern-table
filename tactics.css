@@ -1,0 +1,275 @@
+.tacticBar,
+.counter,
+.aimBox {
+  position: absolute;
+  z-index: 5;
+  bottom: 108px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  max-width: calc(100% - 18px);
+  background: linear-gradient(#202730f5, #101419f7);
+  color: var(--gold);
+  border: 1px solid #bd995786;
+  box-shadow: 0 4px 20px #05060488;
+  border-radius: 8px;
+}
+.tacticBar button,
+.tacticBar a,
+.counter button,
+.aimBox button {
+  padding: 6px 12px;
+  gap: 6px;
+  font-size: 14px;
+  border-radius: 5px;
+}
+.tacticBar > * + * {
+  border-left: 1px solid var(--line);
+}
+.tacticBar svg {
+  width: 16px;
+  height: 16px;
+}
+.tacticBar i {
+  border-radius: 50%;
+  background: #a9462f;
+  color: white;
+  min-width: 19px;
+  font-style: normal;
+}
+.tacticBar span {
+  margin-left: -6px;
+}
+.aimBox,
+.counter {
+  z-index: 7;
+  gap: 10px;
+  width: max-content;
+  padding: 10px 14px;
+  white-space: normal;
+}
+.aimBox small,
+.counter small {
+  display: block;
+  color: #eee1c6;
+  font-size: 13px;
+}
+.aimBox .warning {
+  color: #ffac8b;
+  font-weight: 600;
+}
+.tacticsModal.modal {
+  width: min(560px, 100%);
+  overflow: auto;
+}
+.folio,
+.ruling {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.folio b,
+.ruling b {
+  color: var(--pale);
+}
+.folio details {
+  padding: 10px 12px;
+  background: #0002;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 14px;
+}
+.folio summary {
+  cursor: pointer;
+  color: var(--gold);
+}
+.folio details .runes {
+  margin: 12px 0;
+}
+.folio .situation,
+.runes,
+.verse,
+.ranks,
+.testRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.folio .situation {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.situation button {
+  color: var(--gold);
+}
+.verses {
+  border-block: 1px solid var(--line);
+}
+.verse {
+  padding: 12px 0;
+  gap: 12px;
+}
+.verse + .verse {
+  border-top: 1px solid #e1c08421;
+}
+.verse > svg {
+  color: var(--gold);
+  height: 23px;
+  width: 23px;
+}
+.verse small {
+  font-size: 13px;
+}
+.verse > div:first-of-type small:last-child {
+  display: block;
+}
+.ranks {
+  margin-left: auto;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.runes {
+  flex-wrap: wrap;
+}
+.runes button,
+.ranks button {
+  border: 1px solid #a98b5d73;
+  border-radius: 5px;
+  color: var(--pale);
+  padding: 6px 10px;
+  background: #af905013;
+}
+.runes button:hover,
+.ranks button:hover,
+.runes .lit {
+  background: #b5915244;
+  border-color: var(--gold);
+}
+.runes button svg {
+  width: 15px;
+}
+.folio textarea,
+.folio select {
+  font: inherit;
+  font-size: 14px;
+  color: var(--pale);
+  background: #10151b;
+  border: 1px solid var(--line);
+  padding: 8px;
+  border-radius: 5px;
+  max-width: 100%;
+}
+.folio textarea {
+  width: 100%;
+  resize: vertical;
+}
+.ruling {
+  padding: 12px;
+  background: #06080b44;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.testRow input {
+  max-width: 80px;
+}
+.conditionLine {
+  color: #efb085;
+}
+.piece b.statusTag {
+  font-size: 11px;
+  background: #221814e8;
+  color: #ffdda8;
+  white-space: nowrap;
+  padding: 1px 4px;
+  line-height: 1.4;
+  border-radius: 4px;
+}
+.casting .world .piece {
+  z-index: 5;
+}
+.casting .world .piece.selected,
+.casting .world .piece.turn {
+  z-index: 6;
+}
+.inRange,
+.cross {
+  z-index: 3;
+  background: #f3ab385c;
+  border: 1px solid #ffe289ae;
+  box-shadow: inset 0 0 8px #ffe27955;
+}
+.tile.danger,
+.tile.blocked {
+  background: repeating-linear-gradient(
+    45deg,
+    #ff4e3880 0 5px,
+    #94221650 5px 10px
+  );
+  border: 2px solid #ff7559;
+}
+.tile.victim {
+  border: 2px solid #fff0af;
+  background: #f196377d;
+}
+.tile.cross {
+  background: transparent;
+  outline-offset: 2px;
+  border: 2px solid #fff5c4;
+  box-shadow: 0 0 16px #ffc03e;
+  z-index: 7;
+}
+@media (max-width: 1050px) and (min-height: 561px) {
+  .tacticBar {
+    bottom: 174px;
+  }
+  .aimBox,
+  .counter {
+    bottom: 170px;
+  }
+}
+@media (max-width: 690px) {
+  .tacticBar span {
+    display: none;
+  }
+  .tacticBar button,
+  .tacticBar a {
+    padding: 6px;
+    font-size: 13px;
+    gap: 3px;
+  }
+  .tacticBar svg,
+  .verse > svg {
+    display: none;
+  }
+  .counter,
+  .aimBox {
+    gap: 4px;
+    padding: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .counter > div,
+  .aimBox > div {
+    width: 100%;
+    text-align: center;
+  }
+  .tacticsModal .content {
+    padding: 14px;
+  }
+  .ranks {
+    flex-direction: column;
+  }
+  .testRow {
+    gap: 4px;
+  }
+}
+@media (max-height: 560px) {
+  .tacticBar,
+  .aimBox,
+  .counter {
+    bottom: 70px;
+  }
+}

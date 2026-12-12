@@ -1,3 +1,4 @@
+import { hurt, has } from "./combat";
 import {
   type Game,
   type Unit,
@@ -660,10 +661,10 @@ export function step(g: Game, u: Unit, p: Pos) {
   if (o.unlock) s.hidden = [];
   if (o.kind === "story") note(g, "story", o.text, o.name);
   else {
-    const r = checkDice(u, 0).value,
+    const r = checkDice(u, u.dodge ? 1 : 0).value,
       d = saveBonus(u, 1, profile(u).stats),
-      pass = r + d >= o.dc;
-    if (!pass) u.hp = Math.max(0, u.hp - o.damage);
+      pass = !has(g, u, "麻痹") && r + d >= o.dc;
+    if (!pass) hurt(g, u, o.damage);
     note(
       g,
       "combat",

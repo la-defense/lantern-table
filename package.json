@@ -1,6 +1,6 @@
 {
   "name": "lantern-table",
-  "version": "0.7.0",
+  "version": "0.10.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node --import tsx server.mjs",
     "offline": "node bundle.mjs",
-    "test": "node --import tsx check-looks.mjs && node --import tsx check-heroes.mjs && node --import tsx check-atlas.mjs",
+    "test": "node --import tsx check-looks.mjs && node --import tsx check-heroes.mjs && node --import tsx check-atlas.mjs && node --import tsx check-combat.mjs && node --import tsx check-hotbar.mjs",
     "test:rooms": "node check-room.mjs && node check-scene.mjs && node check-art.mjs && node --import tsx check-cards.mjs"
   },
   "dependencies": {

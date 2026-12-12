@@ -27,12 +27,35 @@ import {
   style,
   feature,
   sub,
+  spellbook,
   skillBonus,
   saveBonus,
   relics,
   available,
 } from "./hero";
 import { W, H } from "./grid";
+import {
+  type Battle,
+  type Combatant,
+  walk,
+  react,
+  hurt,
+  has,
+  aid,
+  condition,
+  checkMode,
+  turnEnd,
+  flash,
+  turnStart,
+  deathSave,
+  dying,
+  release,
+  getUp,
+  strike,
+  heal,
+} from "./combat";
+import { cast, prepare } from "./spells";
+import { handle, type Request, type Ruling } from "./requests";
 export const kinds = [
   {
     title: "战士",
@@ -133,6 +156,7 @@ type Appearance = {
   outfit?: number;
 };
 export type Unit = Pos &
+  Combatant &
   Appearance & {
     id: string;
     name: string;
@@ -164,7 +188,9 @@ export type Entry = {
   at: number;
   total?: number;
 };
-export type Game = {
+export type Game = Battle & {
+  requests?: Request[];
+  practice?: boolean;
   scene: Scene;
   vault?: Atlas;
   loot: string[];
@@ -183,29 +209,32 @@ export type Game = {
   turn: number;
   mark?: Pos & { at: number; by: string };
 };
-export type Cmd = Appearance & {
-  card?: Build;
-  choices?: number[];
-  expert?: number[];
-  op: string;
-  id?: string;
-  target?: string;
-  k?: number;
-  name?: string;
-  x?: number;
-  y?: number;
-  value?: number;
-  die?: number;
-  count?: number;
-  mode?: number;
-  text?: string;
-  turn?: number;
-  ability?: number;
-  x2?: number;
-  y2?: number;
-  item?: Item;
-  map?: string;
-};
+export type Cmd = Appearance &
+  Ruling & {
+    spells?: string[];
+    confirm?: string;
+    card?: Build;
+    choices?: number[];
+    expert?: number[];
+    op: string;
+    id?: string;
+    target?: string;
+    k?: number;
+    name?: string;
+    x?: number;
+    y?: number;
+    value?: number;
+    die?: number;
+    count?: number;
+    mode?: number;
+    text?: string;
+    turn?: number;
+    ability?: number;
+    x2?: number;
+    y2?: number;
+    item?: Item;
+    map?: string;
+  };
 export function profile(u: Unit) {
   const base = u.card ? derive(u) : { ...kinds[u.k] };
   if (!u.card && u.k < 4)
@@ -232,11 +261,7 @@ export function checkDice(u: Unit, mode: number) {
   const value = mode === -1 ? Math.min(...dice) : Math.max(...dice);
   return { value, dice, lucky };
 }
-function damageDie(u: Unit, die: number) {
-  const first = roll(die);
-  return first <= 2 && style(u) === "巨武器战斗" ? roll(die) : first;
-}
-function requireThat(ok: unknown, msg: string): asserts ok {
+export function requireThat(ok: unknown, msg: string): asserts ok {
   if (!ok) throw Error(msg);
 }
 const clean = (s: unknown, max: number) =>
@@ -312,6 +337,10 @@ export function paths(g: Game, u: Unit, prev?: Map<number, number>) {
   const seen = new Map<number, number>(),
     queue: Pos[] = [u];
   const key = idx;
+  const threatened =
+    g.round && has(g, u, "恐慌")
+      ? g.units.find((t) => t.id === u.fear && t.hp && clearLine(g.scene, u, t))
+      : undefined;
   const taken = new Set(
     g.units
       .filter((t) => t !== u && t.hp > 0 && t.k >= 4 !== u.k >= 4)
@@ -334,6 +363,7 @@ export function paths(g: Game, u: Unit, prev?: Map<number, number>) {
         y = p.y + dy,
         n = y * W + x;
       if (
+        (threatened && dist({ x, y }, threatened) < dist(p, threatened)) ||
         seen.has(n) ||
         taken.has(n) ||
         !pass(g.scene, { x, y }) ||
@@ -348,7 +378,7 @@ export function paths(g: Game, u: Unit, prev?: Map<number, number>) {
       )
         continue;
       prev?.set(n, key(p));
-      seen.set(n, seen.get(key(p))! + 5);
+      seen.set(n, seen.get(key(p))! + (g.round && has(g, u, "倒地") ? 10 : 5));
       queue.push({ x, y });
     }
   }
@@ -393,12 +423,16 @@ export function recruit(g: Game, c: Build, owner: string) {
   return t;
 }
 function finish(g: Game) {
+  delete g.pending;
+  g.disengaged = g.leveled = g.bonusSpell = false;
   g.round = 0;
   g.current = "";
   g.order = [];
   g.turn++;
   g.units.forEach((t) => {
     t.dodge = false;
+    t.shield = t.reacted = false;
+    release(g, t);
     delete t.rage;
   });
   note(g, "system", "战斗结束，恢复自由探索");
@@ -412,13 +446,18 @@ function startTurn(g: Game, u: Unit) {
   g.action = true;
   g.bonus = true;
   note(g, "system", "第 " + g.round + " 轮 · 轮到 " + u.name + " 行动");
+  turnStart(g, u);
 }
 function nextTurn(g: Game) {
+  const prev = g.units.find((t) => t.id === g.current);
+  if (prev) turnEnd(g, prev);
   const i = g.order.indexOf(g.current);
   for (let n = 1; n <= g.order.length; n++) {
     const at = (i + n) % g.order.length;
     if (at === 0) g.round++;
-    const next = g.units.find((t) => t.id === g.order[at] && t.hp > 0);
+    const next = g.units.find(
+      (t) => t.id === g.order[at] && (t.hp > 0 || dying(t)),
+    );
     if (next) {
       startTurn(g, next);
       return;
@@ -427,10 +466,14 @@ function nextTurn(g: Game) {
   finish(g);
 }
 function check(g: Game) {
-  if (!g.round) return;
+  if (!g.round || g.pending) return;
   const alive = g.units.filter((t) => t.hp > 0 && g.order.includes(t.id));
   if (!alive.some((t) => t.k >= 4) || !alive.some((t) => t.k < 4)) finish(g);
-  else if (!alive.some((t) => t.id === g.current)) nextTurn(g);
+  else if (
+    !alive.some((t) => t.id === g.current) &&
+    !g.units.some((t) => t.id === g.current && dying(t))
+  )
+    nextTurn(g);
 }
 export function apply(g: Game, who: string, c: Cmd) {
   upgrade(g);
@@ -442,6 +485,48 @@ export function apply(g: Game, who: string, c: Cmd) {
     target = g.units.find((t) => t.id === c.target);
   const p = { x: c.x!, y: c.y! };
   const v = c.value!;
+  if (c.op === "react") {
+    react(g, who, c);
+    return check(g);
+  }
+  requireThat(
+    !g.pending || ["stop", "chat", "ping"].includes(c.op),
+    "正在等待反应，请先处理",
+  );
+  if (["declare", "challenge", "resolve", "close"].includes(c.op))
+    return handle(g, who, c);
+  if (c.op === "condition") {
+    requireThat(dm && u, "仅 DM 可以设置状态");
+    return condition(g, u, c);
+  }
+  if (c.op === "end") {
+    requireThat(
+      g.round &&
+        u &&
+        g.current === u.id &&
+        g.turn === c.turn &&
+        (dm || u.owner === who),
+      "当前并非该角色的回合",
+    );
+    return nextTurn(g);
+  }
+  if (c.op === "death") {
+    requireThat(
+      !g.round && u && dying(u) && (dm || u.owner === who),
+      "战斗中将在回合开始时自动豁免",
+    );
+    return deathSave(g, u);
+  }
+  if (c.op === "release") {
+    requireThat(
+      u && u.focus && (dm || u.owner === who),
+      "不可操控该角色或未专注",
+    );
+    return release(g, u);
+  }
+  if (u && ["slot", "cantrip", "spend", "interact"].includes(c.op))
+    requireThat(!has(g, u, "麻痹"), "麻痹中，无法行动");
+
   if (
     [
       "travel",
@@ -600,7 +685,11 @@ export function apply(g: Game, who: string, c: Cmd) {
     );
     const a = profile(u).stats,
       adj = save ? saveBonus(u, v, a) : skillBonus(u, v, a);
-    if (u.rage && v === 0 && mode !== 1) mode++;
+    if (!save) mode = checkMode(g, u, mode, v === 0);
+    else if (v < 2 && (has(g, u, "麻痹") || !u.hp))
+      return note(g, "roll", abilities[v] + "豁免自动失败", u.name);
+    else if (((u.rage && v === 0) || (u.dodge && v === 1)) && mode !== 1)
+      mode++;
     const { dice: rolls, lucky, value } = checkDice(u, mode);
     const result = value + adj;
     return note(
@@ -647,6 +736,29 @@ export function apply(g: Game, who: string, c: Cmd) {
         " 次，效果由 DM 裁定",
     );
   }
+  if (c.op === "cantrip") {
+    requireThat(
+      u &&
+        u.hp &&
+        (dm || who === u.owner) &&
+        !u.rage &&
+        typeof c.text === "string" &&
+        c.text &&
+        spellbook(u, profile(u).stats)?.cantrip.split(" ").includes(c.text),
+      "请检查角色与戏法",
+    );
+    requireThat(
+      g.round && g.current === u.id && c.turn === g.turn && g.action,
+      "需要本回合的动作",
+    );
+    g.action = false;
+    return note(
+      g,
+      "combat",
+      "施放戏法 · " + c.text + "，效果由 DM 裁定",
+      u.name,
+    );
+  }
   if (c.op === "slot") {
     requireThat(
       u && (dm || u.owner === who) && u.hp && [1, 2].includes(v),
@@ -657,10 +769,17 @@ export function apply(g: Game, who: string, c: Cmd) {
         g.current === u.id && g.turn === c.turn && g.action,
         "需要在自己的回合使用动作",
       );
+    requireThat(
+      !u.rage && (!g.round || !g.bonusSpell),
+      "无法在狂暴或附赠施法后使用",
+    );
     const pool = v === 1 ? "slots" : "upper";
     requireThat(u[pool], "法术位已耗尽");
     u[pool] = (u[pool] ?? 0) - 1;
-    if (g.round) g.action = false;
+    if (g.round) {
+      g.action = false;
+      g.leveled = true;
+    }
     return note(
       g,
       "combat",
@@ -811,7 +930,7 @@ export function apply(g: Game, who: string, c: Cmd) {
             .map((t) => t.name + " " + t.init)
             .join(" · "),
       );
-      return startTurn(g, order.find((t) => t.hp > 0)!);
+      return startTurn(g, order.find((t) => t.hp > 0 || dying(t))!);
     }
     if (c.op === "stop") {
       requireThat(g.round, "尚未开始战斗");
@@ -824,6 +943,7 @@ export function apply(g: Game, who: string, c: Cmd) {
     if (c.op === "shortRest") {
       requireThat(!g.round, "战斗时无法短休");
       for (const t of g.units.filter((t) => t.k < 4)) {
+        t.breathUsed = false;
         if (role(t) === 0) {
           t.wind = true;
           t.surge = level(t) >= 2;
@@ -840,6 +960,8 @@ export function apply(g: Game, who: string, c: Cmd) {
     if (c.op === "rest") {
       requireThat(!g.round, "战斗时无法长休");
       for (const t of g.units.filter((t) => t.k < 4)) {
+        if (t.death?.dead || !t.hp) continue;
+        t.breathUsed = false;
         t.hp = profile(t).hp;
         restore(t);
       }
@@ -851,15 +973,25 @@ export function apply(g: Game, who: string, c: Cmd) {
         !g.round && u.owner === "DM",
         "只能在探索时移除主持人控制的单位",
       );
+      g.requests = g.requests?.filter((r) => r.id !== u.id);
       g.units = g.units.filter((t) => t !== u);
       return note(g, "system", u.name + " 离开了场景");
     }
     requireThat(Number.isInteger(v), "请输入生命值");
-    u.hp = Math.min(profile(u).hp, Math.max(0, v));
+    if (v < u.hp) {
+      const pre = u.relentless;
+      u.relentless = false;
+      hurt(g, u, u.hp - Math.max(0, v));
+      u.relentless = pre;
+    } else {
+      u.hp = Math.min(profile(u).hp, v);
+      if (u.hp) delete u.death;
+    }
     note(g, "system", u.name + " 的生命值调整为 " + u.hp);
     return check(g);
   }
   requireThat(u && u.hp && (dm || u.owner === who), "无法操控该角色");
+  requireThat(!has(g, u, "麻痹"), "麻痹中，无法行动");
   const info = profile(u),
     j = role(u);
   if (g.round)
@@ -867,6 +999,35 @@ export function apply(g: Game, who: string, c: Cmd) {
       g.current === u.id && c.turn === g.turn,
       "当前并非该角色的回合",
     );
+  if (c.op === "prepare") return prepare(g, u, c);
+  if (c.op === "stand") return getUp(g, u);
+  if (c.op === "aid") {
+    requireThat(!g.round || g.action, "没有可用动作");
+    return aid(g, u, target);
+  }
+  if (c.op === "cast" || c.op === "magic" || c.op === "word") {
+    if (c.op !== "cast") {
+      requireThat(target, "请选择目标");
+      c = {
+        ...c,
+        x: target.x,
+        y: target.y,
+        text: c.op === "word" ? "治愈真言" : "魔法飞弹",
+        value: 1,
+      };
+    }
+    if (
+      !dm &&
+      g.scene.fog &&
+      ["人类定身术", "魔法飞弹", "治愈真言", "虔诚护盾"].includes(c.text!)
+    )
+      requireThat(
+        vision(g).includes(idx({ x: c.x!, y: c.y! })),
+        "目标不在队伍视野内",
+      );
+    cast(g, u, c);
+    return check(g);
+  }
   if (c.op === "move") {
     requireThat(
       pass(g.scene, p) &&
@@ -885,21 +1046,18 @@ export function apply(g: Game, who: string, c: Cmd) {
     if (g.round) requireThat(g.move >= cost, "剩余移动距离不足");
     const route: number[] = [];
     for (let i = idx(p); i !== idx(u); i = prev.get(i)!) route.unshift(i);
-    const start = idx(u);
-    for (let n = 0; n < route.length; n++) {
-      const at = pos(route[n]);
-      if (!g.units.some((t) => t !== u && !dist(t, at)) && step(g, u, at)) {
-        route.length = n + 1;
-        break;
-      }
-    }
-    if (g.round) g.move -= route.length * 5;
-    u.trail = [start, ...route];
-    Object.assign(u, pos(route.at(-1) ?? start));
+    walk(g, u, { path: route, ignored: [] });
     return check(g);
   }
   requireThat(g.round, "请先进入战斗");
-  if (c.op === "end") return nextTurn(g);
+  if (c.op === "disengage") {
+    const quick = j === 2 && level(u) >= 2 && v === 1;
+    requireThat(!g.disengaged && (quick ? g.bonus : g.action), "无法撤离");
+    if (quick) g.bonus = false;
+    else g.action = false;
+    g.disengaged = true;
+    return note(g, "combat", "撤离 · 本回合移动不会引发借机攻击", u.name);
+  }
   if (c.op === "surge") {
     requireThat(
       j === 0 && u.surge && !g.action,
@@ -925,6 +1083,7 @@ export function apply(g: Game, who: string, c: Cmd) {
   } else if (c.op === "rage") {
     requireThat(j === 4 && u.pool && !u.rage, "狂暴不可用");
     u.pool--;
+    release(g, u);
     u.rage = g.round + 10;
     msg = "进入狂暴 · 力量近战伤害 +2，受到的物理攻击伤害减半";
   } else if (c.op === "wind") {
@@ -932,6 +1091,7 @@ export function apply(g: Game, who: string, c: Cmd) {
     u.wind = false;
     const hp = Math.min(info.hp - u.hp, roll(10) + level(u));
     u.hp += hp;
+    flash(g, [idx(u)], "回气", "heal", u, u, "回气");
     msg = "回气，恢复 " + hp + " 点生命";
   } else {
     requireThat(target, "请选择目标");
@@ -950,127 +1110,28 @@ export function apply(g: Game, who: string, c: Cmd) {
         "请靠近受伤的队友并检查圣疗池",
       );
       const hp = Math.min(5, u.pool, profile(target).hp - target.hp);
-      target.hp += hp;
+      heal(target, hp);
+      flash(g, [idx(target)], "圣疗", "heal", u, target, "圣疗");
       u.pool -= hp;
       msg = "圣疗 · " + target.name + " 恢复 " + hp + " 点生命";
-    } else if (c.op === "word") {
-      requireThat(
-        [3, 5, 6].includes(j) && target.k < 4 && u.slots && d <= 60,
-        "治愈真言需要法术位，目标须在 60 尺内",
-      );
-      const hp = Math.min(
-        profile(target).hp - target.hp,
-        Math.max(
-          0,
-          roll(4) +
-            mod(info.stats[jobs[j].cast]) +
-            (sub(u) === "生命领域" ? 3 : 0),
-        ),
-      );
-      u.slots--;
-      target.hp += hp;
-      msg = "施放治愈真言，" + target.name + " 恢复 " + hp + " 点生命";
     } else {
       requireThat(
-        target.hp > 0 && target.k >= 4 !== u.k >= 4,
-        "请选择存活的敌对目标",
+        (target.hp > 0 || dying(target) || target.death?.stable) &&
+          target.k >= 4 !== u.k >= 4,
+        "请选择敌对目标",
       );
-      if (c.op === "magic") {
-        requireThat(
-          [1, 10].includes(j) && u.slots && d <= 120,
-          "魔法飞弹需要法术位，目标须在 120 尺内",
-        );
-        const damage = 3 * (roll(4) + 1);
-        u.slots--;
-        target.hp = Math.max(0, target.hp - damage);
-        msg = "魔法飞弹命中 " + target.name + "，造成 " + damage + " 点伤害";
-      } else {
-        requireThat(
-          (c.op === "attack" ||
-            (c.op === "martial" && j === 7 && g.monk === g.turn)) &&
-            d <=
-              (info.range === 80 ? 320 : info.range === 150 ? 600 : info.range),
-          "目标超出攻击范围",
-        );
-        if (c.op === "martial") {
-          info.die = 4;
-          info.attack = "徒手打击";
-        } else if (j === 7) g.monk = g.turn;
-        const near = (t: Unit) =>
-          t.hp > 0 &&
-          t !== u &&
-          t !== target &&
-          dist(t, target) <= 5 &&
-          t.k >= 4 === u.k >= 4;
-        const helper = g.units.some(near);
-        const adv = u.k === 5 && helper;
-        const dis =
-          target.dodge ||
-          (u.card &&
-            [6, 7, 9, 10].includes(u.card.race) &&
-            ["巨斧", "长弓"].includes(info.attack)) ||
-          d > info.range ||
-          (info.range > 5 &&
-            g.units.some(
-              (t) => t.hp > 0 && t.k >= 4 !== u.k >= 4 && dist(t, u) <= 5,
-            ));
-        const { value: r, lucky } = checkDice(
-          u,
-          adv === dis ? 0 : adv ? 1 : -1,
-        );
-        const crit = r === 20 || (sub(u) === "勇士" && r === 19);
-        const hit = crit || (r !== 1 && r + info.hit >= profile(target).ac);
-        msg =
-          info.attack +
-          (lucky ? "（幸运重掷）" : "") +
-          " → " +
-          target.name +
-          " · " +
-          (adv === dis ? "" : adv ? "优势 " : "劣势 ") +
-          r +
-          signed(info.hit) +
-          " / AC " +
-          profile(target).ac;
-        if (hit) {
-          const sneak = j === 2 && helper && !dis && g.sneak !== g.turn;
-          if (sneak) g.sneak = g.turn;
-          let damage =
-            info.plus +
-            (u.rage ? 2 : 0) +
-            (crit && u.card?.race === 12 && info.range === 5
-              ? roll(info.die)
-              : 0) +
-            Array.from(
-              { length: crit ? 2 : 1 },
-              () =>
-                damageDie(u, info.die) +
-                (u.k === 5 ? roll(4) : 0) +
-                (sneak ? roll(6) + (level(u) >= 3 ? roll(6) : 0) : 0),
-            ).reduce((a, b) => a + b, 0);
-          damage = Math.max(0, damage);
-          if (target.rage && !["火焰箭", "魔能爆"].includes(info.attack))
-            damage = Math.floor(damage / 2);
-          const withstand =
-            target.relentless &&
-            damage >= target.hp &&
-            damage - target.hp < profile(target).hp;
-          if (withstand) target.relentless = false;
-          target.hp = withstand ? 1 : Math.max(0, target.hp - damage);
-          if (!target.hp) delete target.rage;
-          if (withstand) msg += " · 坚韧不屈";
-          msg +=
-            (crit ? " 暴击" : " 命中") +
-            (sneak ? " · 偷袭" : "") +
-            "，造成 " +
-            damage +
-            " 点伤害";
-        } else msg += "，未命中";
-      }
-      if (!target.hp) msg += "，目标倒地";
+      requireThat(
+        (c.op === "attack" ||
+          (c.op === "martial" && j === 7 && g.monk === g.turn)) &&
+          d <=
+            (info.range === 80 ? 320 : info.range === 150 ? 600 : info.range),
+        "目标超出攻击范围",
+      );
+      strike(g, u, target, c.op);
     }
   }
   if (bonus) g.bonus = false;
   else g.action = false;
-  note(g, "combat", msg, u.name);
+  if (msg) note(g, "combat", msg, u.name);
   check(g);
 }

@@ -28,6 +28,39 @@ const x = mine(a),
   y = mine(b);
 await act(a, { op: "move", id: y, x: 14, y: 14 }, true);
 await act(a, { op: "start" }, true);
+await act(b, { op: "prepare", id: y, spells: ["燃烧之手", "护盾术"] });
+await act(a, { op: "prepare", id: y, spells: [] }, true);
+await act(a, { op: "condition", id: y, value: 1 }, true);
+await act(dm, { op: "condition", id: y, value: 0 });
+const story = await act(b, {
+  op: "declare",
+  id: y,
+  text: "佯装问路，拿走钥匙",
+});
+const target = story.game.requests[0].key;
+const tests = [
+  { skill: 14, mode: 1, dc: 13 },
+  { skill: 2, mode: -1, dc: 15 },
+];
+await act(a, { op: "challenge", target, tests }, true);
+await act(dm, {
+  op: "challenge",
+  target,
+  tests,
+  win: "钥匙入手",
+  loss: "被发现了",
+});
+await act(a, { op: "resolve", target }, true);
+const rolled = await act(b, { op: "resolve", target });
+assert.equal(rolled.game.requests[0].results.length, 2);
+assert.ok(rolled.game.requests[0].results[1].includes("劣势"));
+await act(b, { op: "resolve", target }, true);
+const done = await act(dm, { op: "close", target, text: "守卫抬起头来" });
+assert.equal(done.game.requests.length, 0);
+await act(dm, { op: "condition", id: y, value: 0 });
+console.log(
+  "PASS room declarations, DM decisions, actor checks, replay protection, spell preparation",
+);
 await act(b, { op: "hp", id: x, value: 0 }, true);
 await call("sync", { code: dm.code, token: "no" }, {}, true);
 await Promise.all([
