@@ -1,0 +1,16 @@
+.godot/
+.import/
+export_credentials.cfg
+*.exe
+*.pck
+*.wasm
+*.zip
+*.log
+*.tmp
+node_modules/
+.env*
+test-rooms/
+EmberFord-rooms/
+rooms/
+ember-sessions*.json
+test.png
